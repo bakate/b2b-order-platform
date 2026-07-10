@@ -1,0 +1,10 @@
+[[redirects]]
+	from = "/api/*"
+	to = "http://15.224.111.179/api/:splat"
+	status = 200
+	force = true
+
+[[redirects]]
+	from = "/*"
+	to = "/index.html"
+	status = 200

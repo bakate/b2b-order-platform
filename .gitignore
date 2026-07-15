@@ -48,3 +48,9 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/*.pkg

@@ -81,7 +81,7 @@ The API lives in `apps/api` and uses a light DDD + hexagonal structure per
 module.
 
 ```txt
-apps/api/src/modules/todos/
+apps/api/src/modules/orders/
   domain/          Entity and business rules
   application/     Use cases and ports
   infrastructure/  Technical adapters, repositories, providers
@@ -138,7 +138,7 @@ composition. Frontend workflows are colocated with the feature that owns them.
 ```txt
 apps/web/src/
   features/
-    todos/
+    orders/
       application/  Framework-agnostic XState machines and ports
       infrastructure/ Browser adapters and HTTP gateways
       model/        Client models and runtime response validation
@@ -166,13 +166,12 @@ applications to downgrade. Generated files must not be edited manually.
 
 ## Frontend Models
 
-`apps/web/src/features/todos/model` contains the client representation of todos
+`apps/web/src/features/orders/model` contains the client representation of orders
 and the Zod parsing used at HTTP boundaries. It is intentionally separate from
 the backend domain entity.
 
 Example responsibilities:
 
-- Branded identifiers
 - Entity/value object validation
 - Runtime validation for remote data
 - Client-model tests
@@ -182,15 +181,14 @@ the model.
 
 ## Frontend Application Layer
 
-`apps/web/src/features/todos/application` contains the framework-agnostic
-workflows owned by the todos frontend feature. It currently uses XState machines
-for todo flows.
+`apps/web/src/features/orders/application` contains the framework-agnostic
+workflows owned by the orders frontend feature. It uses one XState machine for
+authentication, the cart and order submission.
 
 The React hooks import their machines directly from the feature:
 
 ```ts
-import { createTodoMachine } from "./application/machines/create-todo.machine";
-import { todoListMachine } from "./application/machines/todo-list.machine";
+import { orderWorkspaceMachine } from "./application/machines/order-workspace.machine";
 ```
 
 The machines and ports remain independent from React and browser APIs. Avoid
@@ -203,14 +201,14 @@ the outside world without knowing how it is implemented.
 
 ```txt
 XState machine
-  -> TodoGateway port
-    -> TodoHttpGateway adapter in apps/web
+  -> OrderGateway port
+    -> OrderHttpGateway adapter in apps/web
 ```
 
 Example:
 
-- `TodoGateway`: application contract
-- `TodoHttpGateway`: browser HTTP implementation using `fetch`
+- `OrderGateway`: application contract
+- `OrderHttpGateway`: browser HTTP implementation using `fetch`
 
 This keeps workflows reusable if the UI changes from React to another frontend
 framework.
@@ -242,9 +240,9 @@ assertions deterministic by storing generated values in local constants.
 Good pattern:
 
 ```ts
-const todoTitle = faker.lorem.words({ min: 2, max: 5 });
+const companyName = faker.company.name();
 
-expect(result.value.title).toBe(todoTitle);
+expect(result.value.companyName).toBe(companyName);
 ```
 
 When a client-model type is branded, build fixtures through its parser instead
@@ -275,8 +273,8 @@ The template includes Husky, Commitlint, and lint-staged.
 Commit messages should follow Conventional Commits:
 
 ```txt
-feat: add todo creation machine
-fix: handle invalid todo gateway response
+feat: add order workspace machine
+fix: handle invalid order gateway response
 ```
 
 GitHub Actions are configured to install dependencies and run repository quality

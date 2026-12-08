@@ -60,6 +60,7 @@ export function createApiDocument({
 		.setDescription("Nest.js API built with DDD and hexagonal architecture.")
 		.setVersion("0.1.0")
 		.addTag("Health")
+		.addTag("Auth")
 		.addTag("Products")
 		.addTag("Todos")
 		.build();

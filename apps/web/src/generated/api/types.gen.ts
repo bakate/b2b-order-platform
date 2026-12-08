@@ -22,6 +22,190 @@ export type HealthControllerCheckResponses = {
 
 export type HealthControllerCheckResponse = HealthControllerCheckResponses[keyof HealthControllerCheckResponses];
 
+export type AuthControllerSignUpData = {
+    body: {
+        companyName: string;
+        email: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/auth/sign-up';
+};
+
+export type AuthControllerSignUpErrors = {
+    /**
+     * The request is invalid or the email is already used.
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+};
+
+export type AuthControllerSignUpError = AuthControllerSignUpErrors[keyof AuthControllerSignUpErrors];
+
+export type AuthControllerSignUpResponses = {
+    /**
+     * Customer created.
+     */
+    201: {
+        customer: {
+            id: string;
+            companyName: string;
+            email: string;
+            createdAt: string;
+        };
+    };
+};
+
+export type AuthControllerSignUpResponse = AuthControllerSignUpResponses[keyof AuthControllerSignUpResponses];
+
+export type AuthControllerSignInData = {
+    body: {
+        email: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/auth/sign-in';
+};
+
+export type AuthControllerSignInErrors = {
+    /**
+     * The request body is invalid.
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+    /**
+     * The credentials are invalid.
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+};
+
+export type AuthControllerSignInError = AuthControllerSignInErrors[keyof AuthControllerSignInErrors];
+
+export type AuthControllerSignInResponses = {
+    /**
+     * Customer signed in.
+     */
+    200: {
+        customer: {
+            id: string;
+            companyName: string;
+            email: string;
+            createdAt: string;
+        };
+    };
+};
+
+export type AuthControllerSignInResponse = AuthControllerSignInResponses[keyof AuthControllerSignInResponses];
+
+export type AuthControllerMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/me';
+};
+
+export type AuthControllerMeErrors = {
+    /**
+     * Authentication is required.
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+};
+
+export type AuthControllerMeError = AuthControllerMeErrors[keyof AuthControllerMeErrors];
+
+export type AuthControllerMeResponses = {
+    /**
+     * Customer returned.
+     */
+    200: {
+        customer: {
+            id: string;
+            companyName: string;
+            email: string;
+            createdAt: string;
+        };
+    };
+};
+
+export type AuthControllerMeResponse = AuthControllerMeResponses[keyof AuthControllerMeResponses];
+
+export type AuthControllerSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/session';
+};
+
+export type AuthControllerSessionResponses = {
+    /**
+     * The signed-in customer, or null.
+     */
+    200: {
+        customer: {
+            id: string;
+            companyName: string;
+            email: string;
+            createdAt: string;
+        } | null;
+    };
+};
+
+export type AuthControllerSessionResponse = AuthControllerSessionResponses[keyof AuthControllerSessionResponses];
+
+export type AuthControllerSignOutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/auth/sign-out';
+};
+
+export type AuthControllerSignOutResponses = {
+    /**
+     * Customer signed out.
+     */
+    200: {
+        success: true;
+    };
+};
+
+export type AuthControllerSignOutResponse = AuthControllerSignOutResponses[keyof AuthControllerSignOutResponses];
+
 export type CatalogControllerListData = {
     body?: never;
     path?: never;

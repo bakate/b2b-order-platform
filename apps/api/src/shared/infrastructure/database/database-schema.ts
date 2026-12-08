@@ -9,6 +9,22 @@ export const databaseSchemaSql = `
 		created_at timestamptz not null
 	);
 
+	create table if not exists customers (
+		id uuid primary key,
+		company_name text not null,
+		email text not null unique,
+		password_hash text not null,
+		created_at timestamptz not null
+	);
+
+	create table if not exists auth_sessions (
+		id uuid primary key,
+		customer_id uuid not null references customers(id) on delete cascade,
+		token_hash text not null unique,
+		expires_at timestamptz not null,
+		created_at timestamptz not null
+	);
+
 	insert into products (id, sku, name, unit_price_cents, currency, is_active, created_at)
 	values
 		('11111111-1111-4111-8111-111111111111', 'COFFEE-1KG', 'Arabica coffee beans 1kg', 1890, 'EUR', true, now()),

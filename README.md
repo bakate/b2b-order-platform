@@ -127,6 +127,8 @@ Environment variables:
 | `API_RATE_LIMIT_TTL_MS` | `60000` | Rate-limit window in milliseconds |
 | `API_RATE_LIMIT_LIMIT` | `100` | Max requests per rate-limit window |
 | `DATABASE_URL` | local Docker Compose database | PostgreSQL connection string |
+| `AUTH_SESSION_COOKIE_NAME` | `b2b_order_session` | Session cookie name |
+| `AUTH_SESSION_TTL_DAYS` | `7` | Session lifetime in days |
 
 ## Frontend Architecture
 

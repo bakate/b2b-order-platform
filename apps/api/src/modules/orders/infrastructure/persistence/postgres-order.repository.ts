@@ -29,61 +29,55 @@ type OrderLineRow = {
 export class PostgresOrderRepository implements OrderRepository {
 	constructor(@Inject(DATABASE_POOL) private readonly pool: Pool) {}
 
+	// A single statement keeps the order and its lines atomic.
 	async save({ order }: { readonly order: Order }): Promise<void> {
-		const client = await this.pool.connect();
-
-		try {
-			await client.query("begin");
-			await client.query(
-				`
+		await this.pool.query(
+			`
+				with new_order as (
 					insert into orders (id, customer_id, status, total_cents, currency, created_at)
 					values ($1, $2, $3, $4, $5, $6)
-				`,
-				[
-					order.id,
-					order.customerId,
-					order.status,
-					order.totalCents,
-					order.currency,
-					order.createdAt,
-				],
-			);
-
-			for (const line of order.lines) {
-				await client.query(
-					`
-						insert into order_lines (
-							id,
-							order_id,
-							product_id,
-							sku,
-							product_name,
-							quantity,
-							unit_price_cents,
-							line_total_cents
-						)
-						values ($1, $2, $3, $4, $5, $6, $7, $8)
-					`,
-					[
-						line.id,
-						order.id,
-						line.productId,
-						line.sku,
-						line.productName,
-						line.quantity,
-						line.unitPriceCents,
-						line.lineTotalCents,
-					],
-				);
-			}
-
-			await client.query("commit");
-		} catch (error) {
-			await client.query("rollback");
-			throw error;
-		} finally {
-			client.release();
-		}
+					returning id
+				)
+				insert into order_lines (
+					id,
+					order_id,
+					product_id,
+					sku,
+					product_name,
+					quantity,
+					unit_price_cents,
+					line_total_cents
+				)
+				select
+					line.id,
+					new_order.id,
+					line."productId",
+					line.sku,
+					line."productName",
+					line.quantity,
+					line."unitPriceCents",
+					line."lineTotalCents"
+				from new_order
+				cross join jsonb_to_recordset($7::jsonb) as line(
+					id uuid,
+					"productId" uuid,
+					sku text,
+					"productName" text,
+					quantity integer,
+					"unitPriceCents" integer,
+					"lineTotalCents" integer
+				)
+			`,
+			[
+				order.id,
+				order.customerId,
+				order.status,
+				order.totalCents,
+				order.currency,
+				order.createdAt,
+				JSON.stringify(order.lines),
+			],
+		);
 	}
 
 	async findByCustomerId({
@@ -124,6 +118,8 @@ export class PostgresOrderRepository implements OrderRepository {
 			[orderIds],
 		);
 
+		const linesByOrderId = Map.groupBy(lineResult.rows, (row) => row.order_id);
+
 		return orderResult.rows.map((row) =>
 			Order.fromPersistence({
 				id: row.id,
@@ -131,32 +127,19 @@ export class PostgresOrderRepository implements OrderRepository {
 				status: row.status,
 				totalCents: row.total_cents,
 				currency: row.currency,
-				lines: this.toOrderLines({
-					orderId: row.id,
-					rows: lineResult.rows,
-				}),
+				lines: (linesByOrderId.get(row.id) ?? []).map(toOrderLine),
 				createdAt: row.created_at,
 			}),
 		);
 	}
-
-	private toOrderLines({
-		orderId,
-		rows,
-	}: {
-		readonly orderId: string;
-		readonly rows: ReadonlyArray<OrderLineRow>;
-	}): ReadonlyArray<OrderLine> {
-		return rows
-			.filter((row) => row.order_id === orderId)
-			.map((row) => ({
-				id: row.id,
-				productId: row.product_id,
-				sku: row.sku,
-				productName: row.product_name,
-				quantity: row.quantity,
-				unitPriceCents: row.unit_price_cents,
-				lineTotalCents: row.line_total_cents,
-			}));
-	}
 }
+
+const toOrderLine = (row: OrderLineRow): OrderLine => ({
+	id: row.id,
+	productId: row.product_id,
+	sku: row.sku,
+	productName: row.product_name,
+	quantity: row.quantity,
+	unitPriceCents: row.unit_price_cents,
+	lineTotalCents: row.line_total_cents,
+});

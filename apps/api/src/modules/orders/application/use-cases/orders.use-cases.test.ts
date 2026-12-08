@@ -45,6 +45,10 @@ describe("customer orders", () => {
 		{ code: "EMPTY_ORDER", lines: [] },
 		{ code: "INVALID_QUANTITY", lines: [{ productId: coffeeId, quantity: 0 }] },
 		{
+			code: "INVALID_QUANTITY",
+			lines: [{ productId: coffeeId, quantity: 1_200_000 }],
+		},
+		{
 			code: "MIXED_CURRENCIES",
 			lines: [
 				{ productId: coffeeId, quantity: 1 },

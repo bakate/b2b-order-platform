@@ -2,6 +2,7 @@ import type {
 	RequestBodySchema,
 	ResponseSchema,
 } from "../../../../shared/presentation/openapi-schema";
+import { minimumPasswordLength } from "../../domain/password-policy";
 
 const customerSchema = {
 	type: "object",
@@ -28,7 +29,7 @@ export const signUpBodyOpenApiSchema: RequestBodySchema = {
 	properties: {
 		companyName: { type: "string", minLength: 1, example: "Acme" },
 		email: { type: "string", format: "email", example: "buyer@acme.test" },
-		password: { type: "string", minLength: 8 },
+		password: { type: "string", minLength: minimumPasswordLength },
 	},
 };
 

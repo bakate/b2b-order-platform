@@ -3,12 +3,11 @@ import { randomUUID } from "node:crypto";
 import { failure, type Result } from "../../../../shared/result";
 import { Customer, type CustomerError } from "../../domain/customer";
 import { hashPassword } from "../../domain/password-hasher";
+import { minimumPasswordLength } from "../../domain/password-policy";
 import type {
 	CustomerAlreadyExistsError,
 	CustomerRepository,
 } from "../ports/customer-repository.port";
-
-const minimumPasswordLength = 8;
 
 type SignUpCommand = {
 	readonly companyName: string;

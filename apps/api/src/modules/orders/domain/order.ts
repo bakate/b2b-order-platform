@@ -38,6 +38,9 @@ type CreateOrderParams = {
 	readonly now: Date;
 };
 
+// Amounts are stored as PostgreSQL integers.
+const maximumTotalCents = 2_147_483_647;
+
 export class Order {
 	private constructor(private readonly properties: OrderProperties) {}
 
@@ -81,15 +84,26 @@ export class Order {
 			lineTotalCents: line.quantity * line.unitPriceCents,
 		}));
 
+		const totalCents = orderLines.reduce(
+			(total, line) => total + line.lineTotalCents,
+			0,
+		);
+
+		if (totalCents > maximumTotalCents) {
+			return failure({
+				error: {
+					code: "INVALID_QUANTITY",
+					message: "Order total is too large.",
+				},
+			});
+		}
+
 		return success({
 			value: new Order({
 				id,
 				customerId,
 				status: "submitted",
-				totalCents: orderLines.reduce(
-					(total, line) => total + line.lineTotalCents,
-					0,
-				),
+				totalCents,
 				currency,
 				lines: orderLines,
 				createdAt: now,

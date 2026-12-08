@@ -1,0 +1,79 @@
+import { randomUUID } from "node:crypto";
+
+import { failure, type Result } from "../../../../shared/result";
+import type { ProductRepository } from "../../../catalog/application/ports/product-repository.port";
+import { Order, type OrderError } from "../../domain/order";
+import type { OrderRepository } from "../ports/order-repository.port";
+
+type CreateOrderCommand = {
+	readonly customerId: string;
+	readonly lines: ReadonlyArray<{
+		readonly productId: string;
+		readonly quantity: number;
+	}>;
+};
+
+type CreateOrderError =
+	| OrderError
+	| {
+			readonly code: "PRODUCT_NOT_FOUND";
+			readonly message: string;
+	  };
+
+export class CreateOrderUseCase {
+	constructor(
+		private readonly productRepository: ProductRepository,
+		private readonly orderRepository: OrderRepository,
+	) {}
+
+	async execute({
+		customerId,
+		lines,
+	}: CreateOrderCommand): Promise<Result<Order, CreateOrderError>> {
+		const products = await this.productRepository.findActiveByIds({
+			productIds: lines.map((line) => line.productId),
+		});
+		const productsById = new Map(
+			products.map((product) => [product.id, product]),
+		);
+		const orderLines = lines.flatMap(({ productId, quantity }) => {
+			const product = productsById.get(productId);
+
+			return product === undefined
+				? []
+				: [
+						{
+							id: randomUUID(),
+							productId: product.id,
+							sku: product.sku,
+							productName: product.name,
+							quantity,
+							unitPriceCents: product.unitPriceCents,
+							currency: product.currency,
+						},
+					];
+		});
+
+		if (orderLines.length !== lines.length) {
+			return failure({
+				error: {
+					code: "PRODUCT_NOT_FOUND",
+					message: "One or more products do not exist.",
+				},
+			});
+		}
+
+		const result = Order.create({
+			id: randomUUID(),
+			customerId,
+			lines: orderLines,
+			now: new Date(),
+		});
+
+		if (result.success) {
+			await this.orderRepository.save({ order: result.value });
+		}
+
+		return result;
+	}
+}

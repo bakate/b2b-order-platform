@@ -628,6 +628,438 @@
         ]
       }
     },
+    "/api/orders": {
+      "post": {
+        "operationId": "OrdersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "lines"
+                ],
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "productId",
+                        "quantity"
+                      ],
+                      "properties": {
+                        "productId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "example": "11111111-1111-4111-8111-111111111111"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "example": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order submitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "order"
+                  ],
+                  "properties": {
+                    "order": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "customerId",
+                        "status",
+                        "totalCents",
+                        "currency",
+                        "lines",
+                        "createdAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "example": "11111111-1111-4111-8111-111111111111"
+                        },
+                        "customerId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "example": "11111111-1111-4111-8111-111111111111"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "submitted"
+                          ]
+                        },
+                        "totalCents": {
+                          "type": "integer",
+                          "example": 3780
+                        },
+                        "currency": {
+                          "type": "string",
+                          "example": "EUR"
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "productId",
+                              "sku",
+                              "productName",
+                              "quantity",
+                              "unitPriceCents",
+                              "lineTotalCents"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "example": "11111111-1111-4111-8111-111111111111"
+                              },
+                              "productId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "example": "11111111-1111-4111-8111-111111111111"
+                              },
+                              "sku": {
+                                "type": "string",
+                                "example": "COFFEE-1KG"
+                              },
+                              "productName": {
+                                "type": "string",
+                                "example": "Arabica coffee beans 1kg"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "example": 2
+                              },
+                              "unitPriceCents": {
+                                "type": "integer",
+                                "example": 1890
+                              },
+                              "lineTotalCents": {
+                                "type": "integer",
+                                "example": 3780
+                              }
+                            }
+                          }
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "example": "2026-07-09T15:02:14.025Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The order is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_FAILED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Request validation failed."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "message"
+                            ],
+                            "properties": {
+                              "path": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message": {
+                                "type": "string",
+                                "example": "Too small: expected string to have >=1 characters"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_FAILED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Request validation failed."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "message"
+                            ],
+                            "properties": {
+                              "path": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message": {
+                                "type": "string",
+                                "example": "Too small: expected string to have >=1 characters"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit an order",
+        "tags": [
+          "Orders"
+        ]
+      },
+      "get": {
+        "operationId": "OrdersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Orders returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "orders"
+                  ],
+                  "properties": {
+                    "orders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "customerId",
+                          "status",
+                          "totalCents",
+                          "currency",
+                          "lines",
+                          "createdAt"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "11111111-1111-4111-8111-111111111111"
+                          },
+                          "customerId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "example": "11111111-1111-4111-8111-111111111111"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted"
+                            ]
+                          },
+                          "totalCents": {
+                            "type": "integer",
+                            "example": 3780
+                          },
+                          "currency": {
+                            "type": "string",
+                            "example": "EUR"
+                          },
+                          "lines": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "id",
+                                "productId",
+                                "sku",
+                                "productName",
+                                "quantity",
+                                "unitPriceCents",
+                                "lineTotalCents"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "example": "11111111-1111-4111-8111-111111111111"
+                                },
+                                "productId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "example": "11111111-1111-4111-8111-111111111111"
+                                },
+                                "sku": {
+                                  "type": "string",
+                                  "example": "COFFEE-1KG"
+                                },
+                                "productName": {
+                                  "type": "string",
+                                  "example": "Arabica coffee beans 1kg"
+                                },
+                                "quantity": {
+                                  "type": "integer",
+                                  "example": 2
+                                },
+                                "unitPriceCents": {
+                                  "type": "integer",
+                                  "example": 1890
+                                },
+                                "lineTotalCents": {
+                                  "type": "integer",
+                                  "example": 3780
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "example": "2026-07-09T15:02:14.025Z"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "VALIDATION_FAILED"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Request validation failed."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "message"
+                            ],
+                            "properties": {
+                              "path": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "message": {
+                                "type": "string",
+                                "example": "Too small: expected string to have >=1 characters"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the signed-in customer's orders",
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
     "/api/todos": {
       "post": {
         "operationId": "TodosController_create",
@@ -843,6 +1275,10 @@
     },
     {
       "name": "Auth",
+      "description": ""
+    },
+    {
+      "name": "Orders",
       "description": ""
     },
     {

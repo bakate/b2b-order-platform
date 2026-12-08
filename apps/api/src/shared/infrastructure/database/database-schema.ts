@@ -25,6 +25,26 @@ export const databaseSchemaSql = `
 		created_at timestamptz not null
 	);
 
+	create table if not exists orders (
+		id uuid primary key,
+		customer_id uuid not null references customers(id) on delete restrict,
+		status text not null,
+		total_cents integer not null check (total_cents >= 0),
+		currency text not null,
+		created_at timestamptz not null
+	);
+
+	create table if not exists order_lines (
+		id uuid primary key,
+		order_id uuid not null references orders(id) on delete cascade,
+		product_id uuid not null references products(id) on delete restrict,
+		sku text not null,
+		product_name text not null,
+		quantity integer not null check (quantity > 0),
+		unit_price_cents integer not null check (unit_price_cents > 0),
+		line_total_cents integer not null check (line_total_cents > 0)
+	);
+
 	insert into products (id, sku, name, unit_price_cents, currency, is_active, created_at)
 	values
 		('11111111-1111-4111-8111-111111111111', 'COFFEE-1KG', 'Arabica coffee beans 1kg', 1890, 'EUR', true, now()),

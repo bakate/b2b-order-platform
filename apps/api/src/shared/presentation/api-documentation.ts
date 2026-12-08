@@ -61,6 +61,7 @@ export function createApiDocument({
 		.setVersion("0.1.0")
 		.addTag("Health")
 		.addTag("Auth")
+		.addTag("Orders")
 		.addTag("Products")
 		.addTag("Todos")
 		.build();

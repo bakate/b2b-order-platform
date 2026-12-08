@@ -230,6 +230,128 @@ export type CatalogControllerListResponses = {
 
 export type CatalogControllerListResponse = CatalogControllerListResponses[keyof CatalogControllerListResponses];
 
+export type OrdersControllerListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/orders';
+};
+
+export type OrdersControllerListErrors = {
+    /**
+     * Authentication is required.
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+};
+
+export type OrdersControllerListError = OrdersControllerListErrors[keyof OrdersControllerListErrors];
+
+export type OrdersControllerListResponses = {
+    /**
+     * Orders returned.
+     */
+    200: {
+        orders: Array<{
+            id: string;
+            customerId: string;
+            status: 'submitted';
+            totalCents: number;
+            currency: string;
+            lines: Array<{
+                id: string;
+                productId: string;
+                sku: string;
+                productName: string;
+                quantity: number;
+                unitPriceCents: number;
+                lineTotalCents: number;
+            }>;
+            createdAt: string;
+        }>;
+    };
+};
+
+export type OrdersControllerListResponse = OrdersControllerListResponses[keyof OrdersControllerListResponses];
+
+export type OrdersControllerCreateData = {
+    body: {
+        lines: Array<{
+            productId: string;
+            quantity: number;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/orders';
+};
+
+export type OrdersControllerCreateErrors = {
+    /**
+     * The order is invalid.
+     */
+    400: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+    /**
+     * Authentication is required.
+     */
+    401: {
+        error: {
+            code: string;
+            message: string;
+            details?: Array<{
+                path?: Array<string>;
+                message: string;
+            }>;
+        };
+    };
+};
+
+export type OrdersControllerCreateError = OrdersControllerCreateErrors[keyof OrdersControllerCreateErrors];
+
+export type OrdersControllerCreateResponses = {
+    /**
+     * Order submitted.
+     */
+    201: {
+        order: {
+            id: string;
+            customerId: string;
+            status: 'submitted';
+            totalCents: number;
+            currency: string;
+            lines: Array<{
+                id: string;
+                productId: string;
+                sku: string;
+                productName: string;
+                quantity: number;
+                unitPriceCents: number;
+                lineTotalCents: number;
+            }>;
+            createdAt: string;
+        };
+    };
+};
+
+export type OrdersControllerCreateResponse = OrdersControllerCreateResponses[keyof OrdersControllerCreateResponses];
+
 export type TodosControllerListData = {
     body?: never;
     path?: never;

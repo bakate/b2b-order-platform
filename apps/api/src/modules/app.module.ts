@@ -9,9 +9,8 @@ import { AuthModule } from "./auth/auth.module";
 import { CatalogModule } from "./catalog/catalog.module";
 import { HealthController } from "./health/presentation/health.controller";
 import { OrdersModule } from "./orders/orders.module";
-import { TodosModule } from "./todos/todos.module";
 
-const FEATURES_MODULES = [AuthModule, CatalogModule, OrdersModule, TodosModule];
+const FEATURES_MODULES = [AuthModule, CatalogModule, OrdersModule];
 
 @Module({
 	imports: [

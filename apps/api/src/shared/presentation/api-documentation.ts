@@ -63,7 +63,6 @@ export function createApiDocument({
 		.addTag("Auth")
 		.addTag("Orders")
 		.addTag("Products")
-		.addTag("Todos")
 		.build();
 
 	return SwaggerModule.createDocument(app, config);

@@ -168,6 +168,17 @@ Useful local test:
 curl -i http://localhost:3000/api/health
 ```
 
+### Reference Modules
+
+Follow the structure of these modules when adding a new one:
+
+- `apps/api/src/modules/catalog`: minimal read-only module
+- `apps/api/src/modules/orders`: full module with business rules, errors, PostgreSQL and cross-module dependencies
+- `apps/api/src/modules/auth`: configuration values and sessions
+- `apps/web/src/features/orders`: web feature with an XState machine, HTTP gateway and Zod model
+
+Use cases are plain TypeScript. Wire them with `useFactory` in the Nest module.
+
 ## Terraform Infrastructure
 
 Terraform currently provisions:

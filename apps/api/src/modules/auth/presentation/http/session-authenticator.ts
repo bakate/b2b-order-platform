@@ -1,0 +1,56 @@
+import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+
+import { createApiErrorBody } from "../../../../shared/presentation/api-error";
+import { GetCurrentCustomerUseCase } from "../../application/use-cases/get-current-customer.use-case";
+import type { Customer } from "../../domain/customer";
+import { readSessionCookie } from "./session-cookie";
+
+type CookieParams = {
+	readonly cookieHeader: string | undefined;
+};
+
+/** Resolves the customer behind a request's session cookie. */
+@Injectable()
+export class SessionAuthenticator {
+	constructor(
+		@Inject(GetCurrentCustomerUseCase)
+		private readonly getCurrentCustomerUseCase: GetCurrentCustomerUseCase,
+		@Inject(ConfigService)
+		private readonly configService: ConfigService,
+	) {}
+
+	async findCustomer({ cookieHeader }: CookieParams): Promise<Customer | null> {
+		const sessionToken = readSessionCookie({
+			cookieHeader,
+			cookieName: this.configService.getOrThrow<string>(
+				"AUTH_SESSION_COOKIE_NAME",
+			),
+		});
+
+		if (sessionToken === null) {
+			return null;
+		}
+
+		const result = await this.getCurrentCustomerUseCase.execute({
+			sessionToken,
+		});
+
+		return result.success ? result.value : null;
+	}
+
+	async requireCustomer({ cookieHeader }: CookieParams): Promise<Customer> {
+		const customer = await this.findCustomer({ cookieHeader });
+
+		if (customer === null) {
+			throw new UnauthorizedException(
+				createApiErrorBody({
+					code: "UNAUTHENTICATED",
+					message: "Authentication is required.",
+				}),
+			);
+		}
+
+		return customer;
+	}
+}

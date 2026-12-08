@@ -11,6 +11,10 @@ describe("validateAppConfig", () => {
 			CORS_ORIGIN: undefined,
 			API_RATE_LIMIT_TTL_MS: 60_000,
 			API_RATE_LIMIT_LIMIT: 100,
+			DATABASE_URL:
+				"postgres://b2b_order_platform:b2b_order_platform@localhost:5432/b2b_order_platform",
+			AUTH_SESSION_COOKIE_NAME: "b2b_order_session",
+			AUTH_SESSION_TTL_DAYS: 7,
 		});
 	});
 

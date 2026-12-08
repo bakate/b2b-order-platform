@@ -4,6 +4,7 @@ import {
 	type ExceptionFilter,
 	HttpException,
 	HttpStatus,
+	Logger,
 } from "@nestjs/common";
 
 import {
@@ -18,6 +19,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
 		const response = host.switchToHttp().getResponse<HttpResponse>();
 		const statusCode = getStatusCode({ exception });
 		const errorBody = getErrorBody({ exception, statusCode });
+
+		if (!(exception instanceof HttpException)) {
+			Logger.error(
+				"Unhandled HTTP exception",
+				exception instanceof Error ? exception.stack : String(exception),
+				"HttpExceptionFilter",
+			);
+		}
 
 		response.status(statusCode).json(errorBody);
 	}

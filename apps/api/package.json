@@ -27,6 +27,7 @@
 		"@nestjs/throttler": "catalog:nest11",
 		"@scalar/nestjs-api-reference": "catalog:nest11",
 		"helmet": "catalog:nest11",
+		"pg": "^8.23.1",
 		"reflect-metadata": "catalog:nest11",
 		"rxjs": "catalog:nest11",
 		"zod": "catalog:"
@@ -35,6 +36,7 @@
 		"@biomejs/biome": "catalog:",
 		"@faker-js/faker": "catalog:",
 		"@types/node": "catalog:",
+		"@types/pg": "^8.23.1",
 		"@vitest/coverage-v8": "catalog:vitest3",
 		"@workspace/biome-config": "workspace:*",
 		"@workspace/tsconfig": "workspace:*",

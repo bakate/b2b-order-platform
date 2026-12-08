@@ -22,6 +22,30 @@ export type HealthControllerCheckResponses = {
 
 export type HealthControllerCheckResponse = HealthControllerCheckResponses[keyof HealthControllerCheckResponses];
 
+export type CatalogControllerListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/products';
+};
+
+export type CatalogControllerListResponses = {
+    /**
+     * Products returned.
+     */
+    200: {
+        products: Array<{
+            id: string;
+            sku: string;
+            name: string;
+            unitPriceCents: number;
+            currency: string;
+        }>;
+    };
+};
+
+export type CatalogControllerListResponse = CatalogControllerListResponses[keyof CatalogControllerListResponses];
+
 export type TodosControllerListData = {
     body?: never;
     path?: never;

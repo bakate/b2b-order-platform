@@ -3,6 +3,8 @@ import { z } from "zod";
 const defaultPort = 3000;
 const defaultRateLimitTtlMs = 60_000;
 const defaultRateLimitLimit = 100;
+const defaultDatabaseUrl =
+	"postgres://b2b_order_platform:b2b_order_platform@localhost:5432/b2b_order_platform";
 
 const appConfigSchema = z.object({
 	PORT: z.coerce.number().int().positive().default(defaultPort),
@@ -17,6 +19,7 @@ const appConfigSchema = z.object({
 		.int()
 		.positive()
 		.default(defaultRateLimitLimit),
+	DATABASE_URL: z.url().default(defaultDatabaseUrl),
 });
 
 export type AppConfig = z.infer<typeof appConfigSchema>;

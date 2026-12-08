@@ -15,6 +15,7 @@ import {
 	ApiTags,
 } from "@nestjs/swagger";
 import { createApiErrorBody } from "../../../../shared/presentation/api-error";
+import { apiErrorOpenApiSchema } from "../../../../shared/presentation/openapi-schema";
 import { ZodValidationPipe } from "../../../../shared/presentation/zod-validation.pipe";
 import { CreateTodoUseCase } from "../../application/use-cases/create-todo.use-case";
 import { ListTodosUseCase } from "../../application/use-cases/list-todos.use-case";
@@ -28,7 +29,6 @@ import {
 	toTodoResponseDto,
 } from "./todo-response.dto";
 import {
-	apiErrorOpenApiSchema,
 	createTodoBodyOpenApiSchema,
 	createTodoResponseOpenApiSchema,
 	listTodosResponseOpenApiSchema,

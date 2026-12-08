@@ -24,6 +24,7 @@ Maintained by [Bakate](https://github.com/bakate/turborepo-template).
 
 ```sh
 pnpm install
+docker compose up -d
 pnpm dev
 ```
 
@@ -125,6 +126,7 @@ Environment variables:
 | `CORS_ORIGIN` | unset | Allowed CORS origin |
 | `API_RATE_LIMIT_TTL_MS` | `60000` | Rate-limit window in milliseconds |
 | `API_RATE_LIMIT_LIMIT` | `100` | Max requests per rate-limit window |
+| `DATABASE_URL` | local Docker Compose database | PostgreSQL connection string |
 
 ## Frontend Architecture
 

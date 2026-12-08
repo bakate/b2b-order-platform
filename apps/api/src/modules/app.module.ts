@@ -5,10 +5,11 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
 import { validateAppConfig } from "../config/app.config";
 import { HttpExceptionFilter } from "../shared/presentation/http-exception.filter";
+import { CatalogModule } from "./catalog/catalog.module";
 import { HealthController } from "./health/presentation/health.controller";
 import { TodosModule } from "./todos/todos.module";
 
-const FEATURES_MODULES = [TodosModule];
+const FEATURES_MODULES = [CatalogModule, TodosModule];
 
 @Module({
 	imports: [

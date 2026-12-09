@@ -36,14 +36,14 @@ describe("OrdersController", () => {
 
 	it("assigns the order to the signed-in customer and hides it from others", async () => {
 		const { controller, signInAs } = createSystemUnderTest();
-		const buyer = await signInAs("buyer@acme.test");
-		const otherBuyer = await signInAs("other@acme.test");
+		const customer = await signInAs("buyer@acme.test");
+		const otherCustomer = await signInAs("other@acme.test");
 
-		const { order } = await controller.create(buyer.cookie, request);
+		const { order } = await controller.create(customer.cookie, request);
 
-		expect(order.customerId).toBe(buyer.customerId);
-		expect((await controller.list(buyer.cookie)).orders).toEqual([order]);
-		expect((await controller.list(otherBuyer.cookie)).orders).toEqual([]);
+		expect(order.customerId).toBe(customer.customerId);
+		expect((await controller.list(customer.cookie)).orders).toEqual([order]);
+		expect((await controller.list(otherCustomer.cookie)).orders).toEqual([]);
 	});
 });
 

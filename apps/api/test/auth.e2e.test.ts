@@ -36,9 +36,11 @@ describe("Customer accounts HTTP API", () => {
 	});
 
 	it("Given an email already used, when a customer signs up, then the problem is a conflict", async () => {
-		await system.signUpBuyer({ email });
+		await system.signUpCustomer({ email });
 
-		const response = await system.signUpBuyer({ email: email.toUpperCase() });
+		const response = await system.signUpCustomer({
+			email: email.toUpperCase(),
+		});
 
 		expect(response.status).toBe(409);
 		expect(response.body.type).toBe(authProblems.customerAlreadyExists.type);
@@ -70,7 +72,7 @@ describe("Customer accounts HTTP API", () => {
 	});
 
 	it("Given a wrong password, when the customer signs in, then the credentials are rejected", async () => {
-		await system.signUpBuyer({ email });
+		await system.signUpCustomer({ email });
 
 		const response = await system.signIn({ email, password: "wrong-password" });
 
@@ -79,41 +81,43 @@ describe("Customer accounts HTTP API", () => {
 	});
 
 	it("Given a signed-up customer, when they sign in, then an HttpOnly session cookie identifies them", async () => {
-		await system.signUpBuyer({ email });
+		await system.signUpCustomer({ email });
 
-		const buyer = await system.signInAs({ email });
+		const customer = await system.signInAs({ email });
 
-		expect(buyer.response.status).toBe(200);
-		expect(buyer.response.headers["set-cookie"]?.[0]).toContain("HttpOnly");
-		expect((await buyer.getSession()).body.customer).toMatchObject({ email });
+		expect(customer.response.status).toBe(200);
+		expect(customer.response.headers["set-cookie"]?.[0]).toContain("HttpOnly");
+		expect((await customer.getSession()).body.customer).toMatchObject({
+			email,
+		});
 	});
 
 	it("Given a signed-in customer, when they sign out, then the session is gone", async () => {
-		await system.signUpBuyer({ email });
-		const buyer = await system.signInAs({ email });
+		await system.signUpCustomer({ email });
+		const customer = await system.signInAs({ email });
 
-		await buyer.signOut();
+		await customer.signOut();
 
-		expect((await buyer.getSession()).body).toEqual({ customer: null });
+		expect((await customer.getSession()).body).toEqual({ customer: null });
 	});
 
 	it("Given a signed-out session, when its old cookie is replayed, then nobody is signed in", async () => {
-		await system.signUpBuyer({ email });
-		const buyer = await system.signInAs({ email });
+		await system.signUpCustomer({ email });
+		const customer = await system.signInAs({ email });
 
-		await buyer.signOut();
+		await customer.signOut();
 
 		expect(
-			(await system.getSessionWithCookie(buyer.sessionCookie)).body,
+			(await system.getSessionWithCookie(customer.sessionCookie)).body,
 		).toEqual({ customer: null });
 	});
 
 	it("Given a session older than its lifetime, when the session is read, then nobody is signed in", async () => {
-		await system.signUpBuyer({ email });
-		const buyer = await system.signInAs({ email });
+		await system.signUpCustomer({ email });
+		const customer = await system.signInAs({ email });
 
 		system.passTime({ days: 8 });
 
-		expect((await buyer.getSession()).body).toEqual({ customer: null });
+		expect((await customer.getSession()).body).toEqual({ customer: null });
 	});
 });

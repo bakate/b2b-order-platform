@@ -1,0 +1,3 @@
+# Every error is an RFC 9457 problem with a stable `type`
+
+Every error response is `application/problem+json` with `type`, `title`, `status` and `detail`, written by one global filter. Clients match on `type` (`order/product-not-found`), so a published type never changes. An input error is a `400 request/invalid` that lists every invalid field in `errors[]` with a JSON pointer, a code from a closed list and its parameters. A business error has its own type: `401` for authentication, `409` for a duplicate customer, and `422` for an order that breaks a rule. We chose 422 over 404 for an unknown product because the product is named in the request body, not in the URL. Each module maps its error codes to problems in one table typed against those codes.

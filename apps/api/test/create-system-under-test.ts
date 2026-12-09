@@ -26,7 +26,7 @@ const productsRoute = `/${API_GLOBAL_PREFIX}/${CATALOG_CONTROLLER_PATH}`;
 const ordersRoute = `/${API_GLOBAL_PREFIX}/${ORDERS_CONTROLLER_PATH}`;
 const healthRoute = `/${API_GLOBAL_PREFIX}/${HEALTH_CONTROLLER_PATH}`;
 
-export const buyerPassword = "correct-horse";
+export const customerPassword = "correct-horse";
 
 type OrderLineRequest = {
 	readonly productId: string;
@@ -62,7 +62,7 @@ export async function createSystemUnderTest() {
 		const agent = request.agent(app.getHttpServer());
 		const response = await agent
 			.post(`${authRoute}/${authRoutes.signIn}`)
-			.send({ email, password: buyerPassword });
+			.send({ email, password: customerPassword });
 
 		const [sessionCookie = ""] =
 			response.headers["set-cookie"]?.[0]?.split(";") ?? [];
@@ -81,8 +81,8 @@ export async function createSystemUnderTest() {
 
 	return {
 		signUp,
-		signUpBuyer: ({ email }: { readonly email: string }) =>
-			signUp({ companyName: "Acme", email, password: buyerPassword }),
+		signUpCustomer: ({ email }: { readonly email: string }) =>
+			signUp({ companyName: "Acme", email, password: customerPassword }),
 		signIn: (body: object) =>
 			http().post(`${authRoute}/${authRoutes.signIn}`).send(body),
 		signInAs,

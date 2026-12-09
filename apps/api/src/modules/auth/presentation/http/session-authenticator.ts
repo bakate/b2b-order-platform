@@ -1,5 +1,7 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+
+import type { AppConfigService } from "#src/config/app.config";
 import { GetCurrentCustomerUseCase } from "#src/modules/auth/application/use-cases/get-current-customer.use-case";
 import type { Customer } from "#src/modules/auth/domain/customer";
 import { createApiErrorBody } from "#src/shared/presentation/api-error";
@@ -16,15 +18,15 @@ export class SessionAuthenticator {
 		@Inject(GetCurrentCustomerUseCase)
 		private readonly getCurrentCustomerUseCase: GetCurrentCustomerUseCase,
 		@Inject(ConfigService)
-		private readonly configService: ConfigService,
+		private readonly configService: AppConfigService,
 	) {}
 
 	async findCustomer({ cookieHeader }: CookieParams): Promise<Customer | null> {
 		const sessionToken = readSessionCookie({
 			cookieHeader,
-			cookieName: this.configService.getOrThrow<string>(
-				"AUTH_SESSION_COOKIE_NAME",
-			),
+			cookieName: this.configService.get("AUTH_SESSION_COOKIE_NAME", {
+				infer: true,
+			}),
 		});
 
 		if (sessionToken === null) {

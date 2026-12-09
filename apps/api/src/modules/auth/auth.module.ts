@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
+import type { AppConfigService } from "#src/config/app.config";
+
 import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { CustomerRepository } from "./application/ports/customer-repository.port";
 import type { SessionRepository } from "./application/ports/session-repository.port";
@@ -40,12 +42,12 @@ const SESSION_REPOSITORY = Symbol("SESSION_REPOSITORY");
 			useFactory: (
 				customerRepository: CustomerRepository,
 				sessionRepository: SessionRepository,
-				configService: ConfigService,
+				configService: AppConfigService,
 			) =>
 				new SignInUseCase(
 					customerRepository,
 					sessionRepository,
-					configService.getOrThrow<number>("AUTH_SESSION_TTL_DAYS"),
+					configService.get("AUTH_SESSION_TTL_DAYS", { infer: true }),
 				),
 		},
 		{

@@ -1,5 +1,9 @@
-type SessionCookieParams = {
+export type SessionCookieSettings = {
 	readonly cookieName: string;
+	readonly secure: boolean;
+};
+
+type SessionCookieParams = SessionCookieSettings & {
 	readonly sessionToken: string;
 	readonly expiresAt: Date;
 };
@@ -23,6 +27,7 @@ export const readSessionCookie = ({
 // Session tokens are hexadecimal, so they need no cookie encoding.
 export const createSessionCookie = ({
 	cookieName,
+	secure,
 	sessionToken,
 	expiresAt,
 }: SessionCookieParams): string =>
@@ -32,16 +37,14 @@ export const createSessionCookie = ({
 		"SameSite=Lax",
 		"Path=/",
 		`Expires=${expiresAt.toUTCString()}`,
-		...(process.env.NODE_ENV === "production" ? ["Secure"] : []),
+		...(secure ? ["Secure"] : []),
 	].join("; ");
 
-export const createExpiredSessionCookie = ({
-	cookieName,
-}: {
-	readonly cookieName: string;
-}): string =>
+export const createExpiredSessionCookie = (
+	settings: SessionCookieSettings,
+): string =>
 	createSessionCookie({
-		cookieName,
+		...settings,
 		sessionToken: "",
 		expiresAt: new Date(0),
 	});

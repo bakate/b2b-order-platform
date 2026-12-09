@@ -21,6 +21,8 @@ import {
 	ApiTags,
 	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+
+import type { AppConfigService } from "#src/config/app.config";
 import { SignInUseCase } from "#src/modules/auth/application/use-cases/sign-in.use-case";
 import { SignOutUseCase } from "#src/modules/auth/application/use-cases/sign-out.use-case";
 import { SignUpUseCase } from "#src/modules/auth/application/use-cases/sign-up.use-case";
@@ -51,6 +53,7 @@ import {
 	createExpiredSessionCookie,
 	createSessionCookie,
 	readSessionCookie,
+	type SessionCookieSettings,
 } from "./session-cookie";
 
 type HttpResponse = {
@@ -70,7 +73,7 @@ export class AuthController {
 		@Inject(SessionAuthenticator)
 		private readonly sessionAuthenticator: SessionAuthenticator,
 		@Inject(ConfigService)
-		private readonly configService: ConfigService,
+		private readonly configService: AppConfigService,
 	) {}
 
 	@Post("sign-up")
@@ -127,7 +130,7 @@ export class AuthController {
 		response.setHeader(
 			"Set-Cookie",
 			createSessionCookie({
-				cookieName: this.cookieName,
+				...this.cookieSettings,
 				sessionToken,
 				expiresAt,
 			}),
@@ -187,7 +190,7 @@ export class AuthController {
 	): Promise<SignOutResponseDto> {
 		const sessionToken = readSessionCookie({
 			cookieHeader,
-			cookieName: this.cookieName,
+			cookieName: this.cookieSettings.cookieName,
 		});
 
 		if (sessionToken !== null) {
@@ -196,13 +199,19 @@ export class AuthController {
 
 		response.setHeader(
 			"Set-Cookie",
-			createExpiredSessionCookie({ cookieName: this.cookieName }),
+			createExpiredSessionCookie(this.cookieSettings),
 		);
 
 		return { success: true };
 	}
 
-	private get cookieName(): string {
-		return this.configService.getOrThrow<string>("AUTH_SESSION_COOKIE_NAME");
+	private get cookieSettings(): SessionCookieSettings {
+		return {
+			cookieName: this.configService.get("AUTH_SESSION_COOKIE_NAME", {
+				infer: true,
+			}),
+			secure:
+				this.configService.get("NODE_ENV", { infer: true }) === "production",
+		};
 	}
 }

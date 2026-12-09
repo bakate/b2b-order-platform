@@ -7,6 +7,7 @@ describe("validateAppConfig", () => {
 		const config = validateAppConfig({});
 
 		expect(config).toEqual({
+			NODE_ENV: "development",
 			PORT: 3000,
 			CORS_ORIGIN: undefined,
 			API_RATE_LIMIT_TTL_MS: 60_000,
@@ -28,6 +29,12 @@ describe("validateAppConfig", () => {
 		expect(config.PORT).toBe(3100);
 		expect(config.API_RATE_LIMIT_TTL_MS).toBe(120_000);
 		expect(config.API_RATE_LIMIT_LIMIT).toBe(50);
+	});
+
+	it("treats an empty CORS_ORIGIN as unset", () => {
+		const config = validateAppConfig({ CORS_ORIGIN: "" });
+
+		expect(config.CORS_ORIGIN).toBeUndefined();
 	});
 
 	it("fails fast when numeric variables are invalid", () => {

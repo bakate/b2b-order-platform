@@ -1,8 +1,8 @@
-import { failure, type Result, success } from "../../../../shared/result";
-import type { Customer } from "../../domain/customer";
-import type { CustomerRepository } from "../ports/customer-repository.port";
-import type { SessionRepository } from "../ports/session-repository.port";
-import { hashSessionToken } from "../session-token";
+import type { CustomerRepository } from "#src/modules/auth/application/ports/customer-repository.port";
+import type { SessionRepository } from "#src/modules/auth/application/ports/session-repository.port";
+import { hashSessionToken } from "#src/modules/auth/application/session-token";
+import type { Customer } from "#src/modules/auth/domain/customer";
+import { failure, type Result, success } from "#src/shared/result";
 
 type GetCurrentCustomerQuery = {
 	readonly sessionToken: string;

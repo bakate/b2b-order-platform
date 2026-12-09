@@ -1,9 +1,8 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-
-import { createApiErrorBody } from "../../../../shared/presentation/api-error";
-import { GetCurrentCustomerUseCase } from "../../application/use-cases/get-current-customer.use-case";
-import type { Customer } from "../../domain/customer";
+import { GetCurrentCustomerUseCase } from "#src/modules/auth/application/use-cases/get-current-customer.use-case";
+import type { Customer } from "#src/modules/auth/domain/customer";
+import { createApiErrorBody } from "#src/shared/presentation/api-error";
 import { readSessionCookie } from "./session-cookie";
 
 type CookieParams = {

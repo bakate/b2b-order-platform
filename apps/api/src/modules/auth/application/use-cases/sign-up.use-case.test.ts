@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createInMemoryCustomerRepository } from "../testing/in-memory-auth-repositories";
+import { createInMemoryCustomerRepository } from "#src/modules/auth/application/testing/in-memory-auth-repositories";
 import { SignUpUseCase } from "./sign-up.use-case";
 
 describe("SignUpUseCase", () => {

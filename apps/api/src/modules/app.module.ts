@@ -3,8 +3,8 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
-import { validateAppConfig } from "../config/app.config";
-import { HttpExceptionFilter } from "../shared/presentation/http-exception.filter";
+import { validateAppConfig } from "#src/config/app.config";
+import { HttpExceptionFilter } from "#src/shared/presentation/http-exception.filter";
 import { AuthModule } from "./auth/auth.module";
 import { CatalogModule } from "./catalog/catalog.module";
 import { HealthController } from "./health/presentation/health.controller";

@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-
-import { failure, type Result } from "../../../../shared/result";
-import type { ProductRepository } from "../../../catalog/application/ports/product-repository.port";
-import { Order, type OrderError } from "../../domain/order";
-import type { OrderRepository } from "../ports/order-repository.port";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
+import { Order, type OrderError } from "#src/modules/orders/domain/order";
+import { failure, type Result } from "#src/shared/result";
 
 type CreateOrderCommand = {
 	readonly customerId: string;

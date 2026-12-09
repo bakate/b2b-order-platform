@@ -1,11 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Pool } from "pg";
-
-import { DATABASE_POOL } from "../../../../shared/infrastructure/database/database-pool.provider";
 import type {
 	SessionRecord,
 	SessionRepository,
-} from "../../application/ports/session-repository.port";
+} from "#src/modules/auth/application/ports/session-repository.port";
+import { DATABASE_POOL } from "#src/shared/infrastructure/database/database-pool.provider";
 
 type SessionRow = {
 	readonly id: string;

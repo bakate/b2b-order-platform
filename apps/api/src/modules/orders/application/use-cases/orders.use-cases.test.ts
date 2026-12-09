@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { ProductRepository } from "../../../catalog/application/ports/product-repository.port";
-import { Product } from "../../../catalog/domain/product";
-import type { Order } from "../../domain/order";
-import type { OrderRepository } from "../ports/order-repository.port";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import { Product } from "#src/modules/catalog/domain/product";
+import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
+import type { Order } from "#src/modules/orders/domain/order";
 import { CreateOrderUseCase } from "./create-order.use-case";
 import { ListOrdersUseCase } from "./list-orders.use-case";
 

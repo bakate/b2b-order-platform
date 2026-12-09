@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-
-import { Product } from "../../domain/product";
-import type { ProductRepository } from "../ports/product-repository.port";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import { Product } from "#src/modules/catalog/domain/product";
 import { ListProductsUseCase } from "./list-products.use-case";
 
 describe("ListProductsUseCase", () => {

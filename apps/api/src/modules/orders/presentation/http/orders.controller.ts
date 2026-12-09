@@ -16,13 +16,12 @@ import {
 	ApiTags,
 	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-
-import { createApiErrorBody } from "../../../../shared/presentation/api-error";
-import { apiErrorOpenApiSchema } from "../../../../shared/presentation/openapi-schema";
-import { ZodValidationPipe } from "../../../../shared/presentation/zod-validation.pipe";
-import { SessionAuthenticator } from "../../../auth/presentation/http/session-authenticator";
-import { CreateOrderUseCase } from "../../application/use-cases/create-order.use-case";
-import { ListOrdersUseCase } from "../../application/use-cases/list-orders.use-case";
+import { SessionAuthenticator } from "#src/modules/auth/presentation/http/session-authenticator";
+import { CreateOrderUseCase } from "#src/modules/orders/application/use-cases/create-order.use-case";
+import { ListOrdersUseCase } from "#src/modules/orders/application/use-cases/list-orders.use-case";
+import { createApiErrorBody } from "#src/shared/presentation/api-error";
+import { apiErrorOpenApiSchema } from "#src/shared/presentation/openapi-schema";
+import { ZodValidationPipe } from "#src/shared/presentation/zod-validation.pipe";
 import {
 	type CreateOrderRequest,
 	createOrderRequestSchema,

@@ -1,4 +1,4 @@
-import { failure, type Result, success } from "../../../shared/result";
+import { failure, type Result, success } from "#src/shared/result";
 
 export type CustomerError = {
 	readonly code: "INVALID_COMPANY_NAME" | "INVALID_EMAIL";

@@ -1,11 +1,16 @@
 import { randomUUID } from "node:crypto";
-
-import { failure, type Result, success } from "../../../../shared/result";
-import { type Customer, normalizeEmail } from "../../domain/customer";
-import { verifyPassword } from "../../domain/password-hasher";
-import type { CustomerRepository } from "../ports/customer-repository.port";
-import type { SessionRepository } from "../ports/session-repository.port";
-import { createSessionToken, hashSessionToken } from "../session-token";
+import type { CustomerRepository } from "#src/modules/auth/application/ports/customer-repository.port";
+import type { SessionRepository } from "#src/modules/auth/application/ports/session-repository.port";
+import {
+	createSessionToken,
+	hashSessionToken,
+} from "#src/modules/auth/application/session-token";
+import {
+	type Customer,
+	normalizeEmail,
+} from "#src/modules/auth/domain/customer";
+import { verifyPassword } from "#src/modules/auth/domain/password-hasher";
+import { failure, type Result, success } from "#src/shared/result";
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 

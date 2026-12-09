@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import {
 	createInMemoryCustomerRepository,
 	createInMemorySessionRepository,
-} from "../../../auth/application/testing/in-memory-auth-repositories";
-import { GetCurrentCustomerUseCase } from "../../../auth/application/use-cases/get-current-customer.use-case";
-import { SignInUseCase } from "../../../auth/application/use-cases/sign-in.use-case";
-import { SignUpUseCase } from "../../../auth/application/use-cases/sign-up.use-case";
-import { SessionAuthenticator } from "../../../auth/presentation/http/session-authenticator";
-import { Product } from "../../../catalog/domain/product";
-import { CreateOrderUseCase } from "../../application/use-cases/create-order.use-case";
-import { ListOrdersUseCase } from "../../application/use-cases/list-orders.use-case";
-import type { Order } from "../../domain/order";
+} from "#src/modules/auth/application/testing/in-memory-auth-repositories";
+import { GetCurrentCustomerUseCase } from "#src/modules/auth/application/use-cases/get-current-customer.use-case";
+import { SignInUseCase } from "#src/modules/auth/application/use-cases/sign-in.use-case";
+import { SignUpUseCase } from "#src/modules/auth/application/use-cases/sign-up.use-case";
+import { SessionAuthenticator } from "#src/modules/auth/presentation/http/session-authenticator";
+import { Product } from "#src/modules/catalog/domain/product";
+import { CreateOrderUseCase } from "#src/modules/orders/application/use-cases/create-order.use-case";
+import { ListOrdersUseCase } from "#src/modules/orders/application/use-cases/list-orders.use-case";
+import type { Order } from "#src/modules/orders/domain/order";
 import { OrdersController } from "./orders.controller";
 
 const request = { lines: [{ productId: "coffee", quantity: 1 }] };

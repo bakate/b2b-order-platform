@@ -21,13 +21,12 @@ import {
 	ApiTags,
 	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-
-import { createApiErrorBody } from "../../../../shared/presentation/api-error";
-import { apiErrorOpenApiSchema } from "../../../../shared/presentation/openapi-schema";
-import { ZodValidationPipe } from "../../../../shared/presentation/zod-validation.pipe";
-import { SignInUseCase } from "../../application/use-cases/sign-in.use-case";
-import { SignOutUseCase } from "../../application/use-cases/sign-out.use-case";
-import { SignUpUseCase } from "../../application/use-cases/sign-up.use-case";
+import { SignInUseCase } from "#src/modules/auth/application/use-cases/sign-in.use-case";
+import { SignOutUseCase } from "#src/modules/auth/application/use-cases/sign-out.use-case";
+import { SignUpUseCase } from "#src/modules/auth/application/use-cases/sign-up.use-case";
+import { createApiErrorBody } from "#src/shared/presentation/api-error";
+import { apiErrorOpenApiSchema } from "#src/shared/presentation/openapi-schema";
+import { ZodValidationPipe } from "#src/shared/presentation/zod-validation.pipe";
 import {
 	authCustomerResponseOpenApiSchema,
 	authSessionResponseOpenApiSchema,

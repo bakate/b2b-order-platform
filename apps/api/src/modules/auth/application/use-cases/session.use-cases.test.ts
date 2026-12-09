@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	createInMemoryCustomerRepository,
 	createInMemorySessionRepository,
-} from "../testing/in-memory-auth-repositories";
+} from "#src/modules/auth/application/testing/in-memory-auth-repositories";
 import { GetCurrentCustomerUseCase } from "./get-current-customer.use-case";
 import { SignInUseCase } from "./sign-in.use-case";
 import { SignOutUseCase } from "./sign-out.use-case";

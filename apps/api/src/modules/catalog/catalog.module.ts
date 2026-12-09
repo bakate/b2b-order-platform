@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { DatabaseModule } from "../../shared/infrastructure/database/database.module";
+import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { ProductRepository } from "./application/ports/product-repository.port";
 import { ListProductsUseCase } from "./application/use-cases/list-products.use-case";
 import { PostgresProductRepository } from "./infrastructure/persistence/postgres-product.repository";

@@ -1,5 +1,5 @@
-import type { Order } from "../../domain/order";
-import type { OrderRepository } from "../ports/order-repository.port";
+import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
+import type { Order } from "#src/modules/orders/domain/order";
 
 type ListOrdersQuery = {
 	readonly customerId: string;

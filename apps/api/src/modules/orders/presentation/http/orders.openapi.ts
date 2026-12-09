@@ -1,7 +1,7 @@
 import type {
 	RequestBodySchema,
 	ResponseSchema,
-} from "../../../../shared/presentation/openapi-schema";
+} from "#src/shared/presentation/openapi-schema";
 
 const uuidSchema = {
 	type: "string",

@@ -1,4 +1,4 @@
-import { failure, type Result, success } from "../../../shared/result";
+import { failure, type Result, success } from "#src/shared/result";
 
 export type OrderError = {
 	readonly code: "EMPTY_ORDER" | "INVALID_QUANTITY" | "MIXED_CURRENCIES";

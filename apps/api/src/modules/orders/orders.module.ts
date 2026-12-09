@@ -1,9 +1,11 @@
 import { Module } from "@nestjs/common";
-
-import { DatabaseModule } from "../../shared/infrastructure/database/database.module";
-import { AuthModule } from "../auth/auth.module";
-import type { ProductRepository } from "../catalog/application/ports/product-repository.port";
-import { CatalogModule, PRODUCT_REPOSITORY } from "../catalog/catalog.module";
+import { AuthModule } from "#src/modules/auth/auth.module";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import {
+	CatalogModule,
+	PRODUCT_REPOSITORY,
+} from "#src/modules/catalog/catalog.module";
+import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { OrderRepository } from "./application/ports/order-repository.port";
 import { CreateOrderUseCase } from "./application/use-cases/create-order.use-case";
 import { ListOrdersUseCase } from "./application/use-cases/list-orders.use-case";

@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { DatabaseModule } from "../../shared/infrastructure/database/database.module";
+import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { CustomerRepository } from "./application/ports/customer-repository.port";
 import type { SessionRepository } from "./application/ports/session-repository.port";
 import { GetCurrentCustomerUseCase } from "./application/use-cases/get-current-customer.use-case";

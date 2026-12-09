@@ -1,5 +1,4 @@
 import {
-	BadRequestException,
 	Body,
 	Controller,
 	Get,
@@ -9,12 +8,12 @@ import {
 	Inject,
 	Post,
 	Res,
-	UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
 	ApiBadRequestResponse,
 	ApiBody,
+	ApiConflictResponse,
 	ApiCreatedResponse,
 	ApiOkResponse,
 	ApiOperation,
@@ -26,8 +25,12 @@ import type { AppConfigService } from "#src/config/app.config";
 import { SignInUseCase } from "#src/modules/auth/application/use-cases/sign-in.use-case";
 import { SignOutUseCase } from "#src/modules/auth/application/use-cases/sign-out.use-case";
 import { SignUpUseCase } from "#src/modules/auth/application/use-cases/sign-up.use-case";
-import { createApiErrorBody } from "#src/shared/presentation/api-error";
-import { apiErrorOpenApiSchema } from "#src/shared/presentation/openapi-schema";
+import {
+	PROBLEM_JSON_MEDIA_TYPE,
+	ProblemDetailsException,
+	problemDetailsOpenApiSchema,
+	validationProblemOpenApiSchema,
+} from "#src/shared/presentation/problem-details";
 import { ZodValidationPipe } from "#src/shared/presentation/zod-validation.pipe";
 import {
 	authCustomerResponseOpenApiSchema,
@@ -43,6 +46,11 @@ import {
 	signUpRequestSchema,
 } from "./auth.requests";
 import {
+	authProblemBySignInError,
+	authProblemBySignUpError,
+	authProblems,
+} from "./auth-problems";
+import {
 	type AuthCustomerResponseDto,
 	type AuthSessionResponseDto,
 	type SignOutResponseDto,
@@ -55,6 +63,19 @@ import {
 	readSessionCookie,
 	type SessionCookieSettings,
 } from "./session-cookie";
+
+const validationProblemContent = {
+	[PROBLEM_JSON_MEDIA_TYPE]: { schema: validationProblemOpenApiSchema },
+};
+
+const unauthenticatedProblemContent = {
+	[PROBLEM_JSON_MEDIA_TYPE]: {
+		schema: problemDetailsOpenApiSchema({
+			types: [authProblems.unauthenticated.type],
+			status: HttpStatus.UNAUTHORIZED,
+		}),
+	},
+};
 
 type HttpResponse = {
 	setHeader(name: string, value: string): void;
@@ -84,8 +105,35 @@ export class AuthController {
 		schema: authCustomerResponseOpenApiSchema,
 	})
 	@ApiBadRequestResponse({
-		description: "The request is invalid or the email is already used.",
-		schema: apiErrorOpenApiSchema,
+		description: "The request body is invalid.",
+		content: {
+			[PROBLEM_JSON_MEDIA_TYPE]: {
+				schema: {
+					oneOf: [
+						validationProblemOpenApiSchema,
+						problemDetailsOpenApiSchema({
+							types: [
+								authProblems.invalidCompanyName.type,
+								authProblems.invalidEmail.type,
+								authProblems.invalidPassword.type,
+							],
+							status: HttpStatus.BAD_REQUEST,
+						}),
+					],
+				},
+			},
+		},
+	})
+	@ApiConflictResponse({
+		description: "A customer already uses this email.",
+		content: {
+			[PROBLEM_JSON_MEDIA_TYPE]: {
+				schema: problemDetailsOpenApiSchema({
+					types: [authProblems.customerAlreadyExists.type],
+					status: HttpStatus.CONFLICT,
+				}),
+			},
+		},
 	})
 	async signUp(
 		@Body(new ZodValidationPipe(signUpRequestSchema)) request: SignUpRequest,
@@ -93,7 +141,10 @@ export class AuthController {
 		const result = await this.signUpUseCase.execute(request);
 
 		if (!result.success) {
-			throw new BadRequestException(createApiErrorBody(result.error));
+			throw new ProblemDetailsException({
+				...authProblemBySignUpError[result.error.code],
+				detail: result.error.message,
+			});
 		}
 
 		return { customer: toCustomerResponseDto({ customer: result.value }) };
@@ -109,11 +160,18 @@ export class AuthController {
 	})
 	@ApiBadRequestResponse({
 		description: "The request body is invalid.",
-		schema: apiErrorOpenApiSchema,
+		content: validationProblemContent,
 	})
 	@ApiUnauthorizedResponse({
 		description: "The credentials are invalid.",
-		schema: apiErrorOpenApiSchema,
+		content: {
+			[PROBLEM_JSON_MEDIA_TYPE]: {
+				schema: problemDetailsOpenApiSchema({
+					types: [authProblems.invalidCredentials.type],
+					status: HttpStatus.UNAUTHORIZED,
+				}),
+			},
+		},
 	})
 	async signIn(
 		@Body(new ZodValidationPipe(signInRequestSchema)) request: SignInRequest,
@@ -122,7 +180,10 @@ export class AuthController {
 		const result = await this.signInUseCase.execute(request);
 
 		if (!result.success) {
-			throw new UnauthorizedException(createApiErrorBody(result.error));
+			throw new ProblemDetailsException({
+				...authProblemBySignInError[result.error.code],
+				detail: result.error.message,
+			});
 		}
 
 		const { customer, sessionToken, expiresAt } = result.value;
@@ -147,7 +208,7 @@ export class AuthController {
 	})
 	@ApiUnauthorizedResponse({
 		description: "Authentication is required.",
-		schema: apiErrorOpenApiSchema,
+		content: unauthenticatedProblemContent,
 	})
 	async me(
 		@Headers("cookie") cookieHeader: string | undefined,

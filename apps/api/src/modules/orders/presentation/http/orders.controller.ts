@@ -1,9 +1,9 @@
 import {
-	BadRequestException,
 	Body,
 	Controller,
 	Get,
 	Headers,
+	HttpStatus,
 	Inject,
 	Post,
 } from "@nestjs/common";
@@ -15,17 +15,27 @@ import {
 	ApiOperation,
 	ApiTags,
 	ApiUnauthorizedResponse,
+	ApiUnprocessableEntityResponse,
 } from "@nestjs/swagger";
+import { authProblems } from "#src/modules/auth/presentation/http/auth-problems";
 import { SessionAuthenticator } from "#src/modules/auth/presentation/http/session-authenticator";
 import { CreateOrderUseCase } from "#src/modules/orders/application/use-cases/create-order.use-case";
 import { ListOrdersUseCase } from "#src/modules/orders/application/use-cases/list-orders.use-case";
-import { createApiErrorBody } from "#src/shared/presentation/api-error";
-import { apiErrorOpenApiSchema } from "#src/shared/presentation/openapi-schema";
+import {
+	PROBLEM_JSON_MEDIA_TYPE,
+	ProblemDetailsException,
+	problemDetailsOpenApiSchema,
+	validationProblemOpenApiSchema,
+} from "#src/shared/presentation/problem-details";
 import { ZodValidationPipe } from "#src/shared/presentation/zod-validation.pipe";
 import {
 	type CreateOrderRequest,
 	createOrderRequestSchema,
 } from "./create-order.request";
+import {
+	orderProblemByCreateOrderError,
+	orderProblems,
+} from "./order-problems";
 import {
 	type CreateOrderResponseDto,
 	type ListOrdersResponseDto,
@@ -40,7 +50,14 @@ import {
 @ApiTags("Orders")
 @ApiUnauthorizedResponse({
 	description: "Authentication is required.",
-	schema: apiErrorOpenApiSchema,
+	content: {
+		[PROBLEM_JSON_MEDIA_TYPE]: {
+			schema: problemDetailsOpenApiSchema({
+				types: [authProblems.unauthenticated.type],
+				status: HttpStatus.UNAUTHORIZED,
+			}),
+		},
+	},
 })
 @Controller("orders")
 export class OrdersController {
@@ -61,8 +78,21 @@ export class OrdersController {
 		schema: createOrderResponseOpenApiSchema,
 	})
 	@ApiBadRequestResponse({
-		description: "The order is invalid.",
-		schema: apiErrorOpenApiSchema,
+		description: "The request body is invalid.",
+		content: {
+			[PROBLEM_JSON_MEDIA_TYPE]: { schema: validationProblemOpenApiSchema },
+		},
+	})
+	@ApiUnprocessableEntityResponse({
+		description: "The order breaks a business rule.",
+		content: {
+			[PROBLEM_JSON_MEDIA_TYPE]: {
+				schema: problemDetailsOpenApiSchema({
+					types: Object.values(orderProblems).map(({ type }) => type),
+					status: HttpStatus.UNPROCESSABLE_ENTITY,
+				}),
+			},
+		},
 	})
 	async create(
 		@Headers("cookie") cookieHeader: string | undefined,
@@ -78,7 +108,10 @@ export class OrdersController {
 		});
 
 		if (!result.success) {
-			throw new BadRequestException(createApiErrorBody(result.error));
+			throw new ProblemDetailsException({
+				...orderProblemByCreateOrderError[result.error.code],
+				detail: result.error.message,
+			});
 		}
 
 		return { order: toOrderResponseDto({ order: result.value }) };

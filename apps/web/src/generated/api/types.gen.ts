@@ -35,17 +35,71 @@ export type AuthControllerSignUpData = {
 
 export type AuthControllerSignUpErrors = {
     /**
-     * The request is invalid or the email is already used.
+     * The request body is invalid.
      */
     400: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'request/invalid';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 400;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
+        /**
+         * One entry per invalid field, for the client to map to a message.
+         */
+        errors: Array<{
+            in: 'body' | 'query' | 'path';
+            /**
+             * RFC 6901 JSON pointer to the field, such as /title.
+             */
+            pointer: string;
+            code: 'required' | 'invalid_type' | 'too_short' | 'too_long' | 'too_small' | 'too_large' | 'invalid_format' | 'invalid_value' | 'unrecognized_key' | 'invalid';
+            /**
+             * Values the message needs, such as maximum.
+             */
+            params?: {
+                [key: string]: string | number;
+            };
+        }>;
+    } | {
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'auth/invalid-company-name' | 'auth/invalid-email' | 'auth/invalid-password';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 400;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
+    };
+    /**
+     * A customer already uses this email.
+     */
+    409: {
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'auth/customer-already-exists';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 409;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
     };
 };
 
@@ -82,27 +136,54 @@ export type AuthControllerSignInErrors = {
      * The request body is invalid.
      */
     400: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'request/invalid';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 400;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
+        /**
+         * One entry per invalid field, for the client to map to a message.
+         */
+        errors: Array<{
+            in: 'body' | 'query' | 'path';
+            /**
+             * RFC 6901 JSON pointer to the field, such as /title.
+             */
+            pointer: string;
+            code: 'required' | 'invalid_type' | 'too_short' | 'too_long' | 'too_small' | 'too_large' | 'invalid_format' | 'invalid_value' | 'unrecognized_key' | 'invalid';
+            /**
+             * Values the message needs, such as maximum.
+             */
+            params?: {
+                [key: string]: string | number;
+            };
+        }>;
     };
     /**
      * The credentials are invalid.
      */
     401: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'auth/invalid-credentials';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 401;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
     };
 };
 
@@ -136,14 +217,19 @@ export type AuthControllerMeErrors = {
      * Authentication is required.
      */
     401: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'auth/unauthenticated';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 401;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
     };
 };
 
@@ -242,14 +328,19 @@ export type OrdersControllerListErrors = {
      * Authentication is required.
      */
     401: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'auth/unauthenticated';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 401;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
     };
 };
 
@@ -296,30 +387,75 @@ export type OrdersControllerCreateData = {
 
 export type OrdersControllerCreateErrors = {
     /**
-     * The order is invalid.
+     * The request body is invalid.
      */
     400: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'request/invalid';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 400;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
+        /**
+         * One entry per invalid field, for the client to map to a message.
+         */
+        errors: Array<{
+            in: 'body' | 'query' | 'path';
+            /**
+             * RFC 6901 JSON pointer to the field, such as /title.
+             */
+            pointer: string;
+            code: 'required' | 'invalid_type' | 'too_short' | 'too_long' | 'too_small' | 'too_large' | 'invalid_format' | 'invalid_value' | 'unrecognized_key' | 'invalid';
+            /**
+             * Values the message needs, such as maximum.
+             */
+            params?: {
+                [key: string]: string | number;
+            };
+        }>;
     };
     /**
      * Authentication is required.
      */
     401: {
-        error: {
-            code: string;
-            message: string;
-            details?: Array<{
-                path?: Array<string>;
-                message: string;
-            }>;
-        };
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'auth/unauthenticated';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 401;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
+    };
+    /**
+     * The order breaks a business rule.
+     */
+    422: {
+        /**
+         * Stable code of the problem, to match on.
+         */
+        type: 'order/empty' | 'order/invalid-quantity' | 'order/mixed-currencies' | 'order/product-not-found';
+        /**
+         * English summary of the type.
+         */
+        title: string;
+        status: 422;
+        /**
+         * English explanation of this occurrence, for debugging.
+         */
+        detail: string;
     };
 };
 

@@ -33,9 +33,7 @@ const sessionUrl =
 const productsUrl = "/api/products" satisfies CatalogControllerListData["url"];
 const ordersUrl = "/api/orders" satisfies OrdersControllerListData["url"];
 
-const apiErrorSchema = z.object({
-	error: z.object({ message: z.string() }),
-});
+const problemDetailsSchema = z.object({ detail: z.string() });
 
 export class OrderHttpGateway implements OrderGateway {
 	async signUp(command: SignUpCommand): Promise<GatewayResult<Customer>> {
@@ -112,11 +110,9 @@ const request = async <TValue>({
 		const responseBody: unknown = await response.json();
 
 		if (!response.ok) {
-			const apiError = apiErrorSchema.safeParse(responseBody);
+			const problem = problemDetailsSchema.safeParse(responseBody);
 
-			return failure(
-				apiError.success ? apiError.data.error.message : "Request failed.",
-			);
+			return failure(problem.success ? problem.data.detail : "Request failed.");
 		}
 
 		const result = schema.safeParse(responseBody);

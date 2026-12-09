@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-
-import type { ProductRepository } from "../../../catalog/application/ports/product-repository.port";
-import { Product } from "../../../catalog/domain/product";
-import type { Order } from "../../domain/order";
-import type { OrderRepository } from "../ports/order-repository.port";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import { Product } from "#src/modules/catalog/domain/product";
+import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
+import type { Order } from "#src/modules/orders/domain/order";
+import { createSequentialIdGenerator } from "#src/shared/application/testing/sequential-id-generator";
+import { createTestClock } from "#src/shared/application/testing/test-clock";
 import { CreateOrderUseCase } from "./create-order.use-case";
 import { ListOrdersUseCase } from "./list-orders.use-case";
 
@@ -96,11 +97,13 @@ const createUseCases = () => {
 	const orderRepository = createOrderRepository();
 
 	return {
-		createOrder: new CreateOrderUseCase(
-			createProductRepository(),
+		createOrder: new CreateOrderUseCase({
+			productRepository: createProductRepository(),
 			orderRepository,
-		),
-		listOrders: new ListOrdersUseCase(orderRepository),
+			clock: createTestClock({ now: new Date("2026-01-01T00:00:00Z") }),
+			idGenerator: createSequentialIdGenerator(),
+		}),
+		listOrders: new ListOrdersUseCase({ orderRepository }),
 	};
 };
 

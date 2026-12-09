@@ -1,9 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Pool } from "pg";
-
-import { DATABASE_POOL } from "../../../../shared/infrastructure/database/database-pool.provider";
-import type { OrderRepository } from "../../application/ports/order-repository.port";
-import { Order, type OrderLine, type OrderStatus } from "../../domain/order";
+import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
+import {
+	Order,
+	type OrderLine,
+	type OrderStatus,
+} from "#src/modules/orders/domain/order";
+import { DATABASE_POOL } from "#src/shared/infrastructure/database/database-pool.provider";
 
 type OrderRow = {
 	readonly id: string;

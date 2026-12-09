@@ -6,8 +6,8 @@ import {
 } from "@nestjs/swagger";
 import { apiReference } from "@scalar/nestjs-api-reference";
 
-const documentationPath = "/api/docs";
-const openApiJsonPath = "/api/docs/openapi.json";
+import { API_DOCUMENTATION_PATH, OPENAPI_JSON_PATH } from "./api-routes";
+
 const scalarContentSecurityPolicy = [
 	"default-src 'self'",
 	"base-uri 'self'",
@@ -30,12 +30,12 @@ export function setupApiDocumentation({
 	const document = createApiDocument({ app });
 	const httpAdapter = app.getHttpAdapter();
 
-	httpAdapter.get(openApiJsonPath, (_request, response) => {
+	httpAdapter.get(OPENAPI_JSON_PATH, (_request, response) => {
 		response.json(document);
 	});
 
 	app.use(
-		documentationPath,
+		API_DOCUMENTATION_PATH,
 		(_request: unknown, response: DocumentationResponse, next: () => void) => {
 			response.setHeader(
 				"Content-Security-Policy",
@@ -45,7 +45,7 @@ export function setupApiDocumentation({
 		},
 		apiReference({
 			pageTitle: "Turborepo Template API",
-			url: openApiJsonPath,
+			url: OPENAPI_JSON_PATH,
 		}),
 	);
 }

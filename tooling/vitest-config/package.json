@@ -10,7 +10,7 @@
 	"types": "dist/index.d.ts",
 	"scripts": {
 		"build": "tsc",
-		"check": "biome check --write .",
+		"check": "biome check .",
 		"collect-json-reports": "node dist/scripts/collect-json-outputs.js",
 		"format": "biome format --write .",
 		"lint": "biome lint .",

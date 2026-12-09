@@ -21,7 +21,7 @@
 	},
 	"scripts": {
 		"build": "tsc --noEmit",
-		"check": "biome check --write .",
+		"check": "biome check .",
 		"clean": "rm -rf dist coverage .turbo .cache",
 		"format": "biome format --write .",
 		"lint": "biome lint .",

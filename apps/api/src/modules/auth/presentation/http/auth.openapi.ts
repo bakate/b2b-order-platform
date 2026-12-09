@@ -1,8 +1,8 @@
+import { minimumPasswordLength } from "#src/modules/auth/domain/password-policy";
 import type {
 	RequestBodySchema,
 	ResponseSchema,
-} from "../../../../shared/presentation/openapi-schema";
-import { minimumPasswordLength } from "../../domain/password-policy";
+} from "#src/shared/presentation/openapi-schema";
 
 const customerSchema = {
 	type: "object",

@@ -1,10 +1,10 @@
-import { failure, success } from "../../../../shared/result";
-import type { Customer } from "../../domain/customer";
-import type { CustomerRepository } from "../ports/customer-repository.port";
+import type { CustomerRepository } from "#src/modules/auth/application/ports/customer-repository.port";
 import type {
 	SessionRecord,
 	SessionRepository,
-} from "../ports/session-repository.port";
+} from "#src/modules/auth/application/ports/session-repository.port";
+import type { Customer } from "#src/modules/auth/domain/customer";
+import { failure, success } from "#src/shared/result";
 
 export const createInMemoryCustomerRepository = (): CustomerRepository => {
 	const customersByEmail = new Map<string, Customer>();

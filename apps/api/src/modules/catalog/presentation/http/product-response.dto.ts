@@ -1,4 +1,4 @@
-import type { Product } from "../../domain/product";
+import type { Product } from "#src/modules/catalog/domain/product";
 
 export type ProductResponseDto = {
 	readonly id: string;

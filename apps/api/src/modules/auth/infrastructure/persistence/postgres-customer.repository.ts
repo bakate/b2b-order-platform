@@ -1,13 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Pool } from "pg";
-
-import { DATABASE_POOL } from "../../../../shared/infrastructure/database/database-pool.provider";
-import { failure, type Result, success } from "../../../../shared/result";
 import type {
 	CustomerAlreadyExistsError,
 	CustomerRepository,
-} from "../../application/ports/customer-repository.port";
-import { Customer } from "../../domain/customer";
+} from "#src/modules/auth/application/ports/customer-repository.port";
+import { Customer } from "#src/modules/auth/domain/customer";
+import { DATABASE_POOL } from "#src/shared/infrastructure/database/database-pool.provider";
+import { failure, type Result, success } from "#src/shared/result";
 
 type CustomerRow = {
 	readonly id: string;

@@ -117,52 +117,172 @@
             }
           },
           "400": {
-            "description": "The request is invalid or the email is already used.",
+            "description": "The request body is invalid.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "error"
-                  ],
-                  "properties": {
-                    "error": {
+                  "oneOf": [
+                    {
                       "type": "object",
                       "required": [
-                        "code",
-                        "message"
+                        "type",
+                        "title",
+                        "status",
+                        "detail",
+                        "errors"
                       ],
                       "properties": {
-                        "code": {
+                        "type": {
                           "type": "string",
-                          "example": "VALIDATION_FAILED"
+                          "enum": [
+                            "request/invalid"
+                          ],
+                          "description": "Stable code of the problem, to match on."
                         },
-                        "message": {
+                        "title": {
                           "type": "string",
-                          "example": "Request validation failed."
+                          "description": "English summary of the type."
                         },
-                        "details": {
+                        "status": {
+                          "type": "integer",
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "description": "English explanation of this occurrence, for debugging."
+                        },
+                        "errors": {
                           "type": "array",
+                          "description": "One entry per invalid field, for the client to map to a message.",
                           "items": {
                             "type": "object",
                             "required": [
-                              "message"
+                              "in",
+                              "pointer",
+                              "code"
                             ],
                             "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
-                              },
-                              "message": {
+                              "in": {
                                 "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
+                                "enum": [
+                                  "body",
+                                  "query",
+                                  "path"
+                                ]
+                              },
+                              "pointer": {
+                                "type": "string",
+                                "description": "RFC 6901 JSON pointer to the field, such as /title.",
+                                "example": "/title"
+                              },
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "required",
+                                  "invalid_type",
+                                  "too_short",
+                                  "too_long",
+                                  "too_small",
+                                  "too_large",
+                                  "invalid_format",
+                                  "invalid_value",
+                                  "unrecognized_key",
+                                  "invalid"
+                                ]
+                              },
+                              "params": {
+                                "type": "object",
+                                "description": "Values the message needs, such as maximum.",
+                                "additionalProperties": {
+                                  "oneOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    }
+                                  ]
+                                }
                               }
                             }
                           }
                         }
                       }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "type",
+                        "title",
+                        "status",
+                        "detail"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "auth/invalid-company-name",
+                            "auth/invalid-email",
+                            "auth/invalid-password"
+                          ],
+                          "description": "Stable code of the problem, to match on."
+                        },
+                        "title": {
+                          "type": "string",
+                          "description": "English summary of the type."
+                        },
+                        "status": {
+                          "type": "integer",
+                          "enum": [
+                            400
+                          ]
+                        },
+                        "detail": {
+                          "type": "string",
+                          "description": "English explanation of this occurrence, for debugging."
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A customer already uses this email.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "auth/customer-already-exists"
+                      ],
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        409
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
                     }
                   }
                 }
@@ -254,46 +374,89 @@
           "400": {
             "description": "The request body is invalid.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "errors"
                   ],
                   "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "request/invalid"
                       ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_FAILED"
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "Request validation failed."
-                        },
-                        "details": {
-                          "type": "array",
-                          "items": {
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "description": "One entry per invalid field, for the client to map to a message.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "in",
+                          "pointer",
+                          "code"
+                        ],
+                        "properties": {
+                          "in": {
+                            "type": "string",
+                            "enum": [
+                              "body",
+                              "query",
+                              "path"
+                            ]
+                          },
+                          "pointer": {
+                            "type": "string",
+                            "description": "RFC 6901 JSON pointer to the field, such as /title.",
+                            "example": "/title"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "required",
+                              "invalid_type",
+                              "too_short",
+                              "too_long",
+                              "too_small",
+                              "too_large",
+                              "invalid_format",
+                              "invalid_value",
+                              "unrecognized_key",
+                              "invalid"
+                            ]
+                          },
+                          "params": {
                             "type": "object",
-                            "required": [
-                              "message"
-                            ],
-                            "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
+                            "description": "Values the message needs, such as maximum.",
+                            "additionalProperties": {
+                              "oneOf": [
+                                {
                                   "type": "string"
+                                },
+                                {
+                                  "type": "number"
                                 }
-                              },
-                              "message": {
-                                "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
-                              }
+                              ]
                             }
                           }
                         }
@@ -307,50 +470,36 @@
           "401": {
             "description": "The credentials are invalid.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
                   ],
                   "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "auth/invalid-credentials"
                       ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_FAILED"
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "Request validation failed."
-                        },
-                        "details": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "required": [
-                              "message"
-                            ],
-                            "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
-                              },
-                              "message": {
-                                "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
-                              }
-                            }
-                          }
-                        }
-                      }
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
                     }
                   }
                 }
@@ -417,50 +566,36 @@
           "401": {
             "description": "Authentication is required.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
                   ],
                   "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "auth/unauthenticated"
                       ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_FAILED"
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "Request validation failed."
-                        },
-                        "details": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "required": [
-                              "message"
-                            ],
-                            "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
-                              },
-                              "message": {
-                                "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
-                              }
-                            }
-                          }
-                        }
-                      }
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
                     }
                   }
                 }
@@ -777,48 +912,91 @@
             }
           },
           "400": {
-            "description": "The order is invalid.",
+            "description": "The request body is invalid.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "errors"
                   ],
                   "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "request/invalid"
                       ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_FAILED"
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "Request validation failed."
-                        },
-                        "details": {
-                          "type": "array",
-                          "items": {
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        400
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "description": "One entry per invalid field, for the client to map to a message.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "in",
+                          "pointer",
+                          "code"
+                        ],
+                        "properties": {
+                          "in": {
+                            "type": "string",
+                            "enum": [
+                              "body",
+                              "query",
+                              "path"
+                            ]
+                          },
+                          "pointer": {
+                            "type": "string",
+                            "description": "RFC 6901 JSON pointer to the field, such as /title.",
+                            "example": "/title"
+                          },
+                          "code": {
+                            "type": "string",
+                            "enum": [
+                              "required",
+                              "invalid_type",
+                              "too_short",
+                              "too_long",
+                              "too_small",
+                              "too_large",
+                              "invalid_format",
+                              "invalid_value",
+                              "unrecognized_key",
+                              "invalid"
+                            ]
+                          },
+                          "params": {
                             "type": "object",
-                            "required": [
-                              "message"
-                            ],
-                            "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
+                            "description": "Values the message needs, such as maximum.",
+                            "additionalProperties": {
+                              "oneOf": [
+                                {
                                   "type": "string"
+                                },
+                                {
+                                  "type": "number"
                                 }
-                              },
-                              "message": {
-                                "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
-                              }
+                              ]
                             }
                           }
                         }
@@ -832,50 +1010,78 @@
           "401": {
             "description": "Authentication is required.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
                   ],
                   "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "auth/unauthenticated"
                       ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_FAILED"
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "Request validation failed."
-                        },
-                        "details": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "required": [
-                              "message"
-                            ],
-                            "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
-                              },
-                              "message": {
-                                "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
-                              }
-                            }
-                          }
-                        }
-                      }
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The order breaks a business rule.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "order/empty",
+                        "order/invalid-quantity",
+                        "order/mixed-currencies",
+                        "order/product-not-found"
+                      ],
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        422
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
                     }
                   }
                 }
@@ -1003,50 +1209,36 @@
           "401": {
             "description": "Authentication is required.",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "type",
+                    "title",
+                    "status",
+                    "detail"
                   ],
                   "properties": {
-                    "error": {
-                      "type": "object",
-                      "required": [
-                        "code",
-                        "message"
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "auth/unauthenticated"
                       ],
-                      "properties": {
-                        "code": {
-                          "type": "string",
-                          "example": "VALIDATION_FAILED"
-                        },
-                        "message": {
-                          "type": "string",
-                          "example": "Request validation failed."
-                        },
-                        "details": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "required": [
-                              "message"
-                            ],
-                            "properties": {
-                              "path": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string"
-                                }
-                              },
-                              "message": {
-                                "type": "string",
-                                "example": "Too small: expected string to have >=1 characters"
-                              }
-                            }
-                          }
-                        }
-                      }
+                      "description": "Stable code of the problem, to match on."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "English summary of the type."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        401
+                      ]
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "English explanation of this occurrence, for debugging."
                     }
                   }
                 }

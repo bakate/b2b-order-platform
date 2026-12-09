@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { minimumPasswordLength } from "../../domain/password-policy";
+import { minimumPasswordLength } from "#src/modules/auth/domain/password-policy";
 
 export const signUpRequestSchema = z.object({
 	companyName: z.string().trim().min(1),

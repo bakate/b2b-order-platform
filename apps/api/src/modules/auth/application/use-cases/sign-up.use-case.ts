@@ -1,13 +1,16 @@
-import { randomUUID } from "node:crypto";
-
-import { failure, type Result } from "../../../../shared/result";
-import { Customer, type CustomerError } from "../../domain/customer";
-import { hashPassword } from "../../domain/password-hasher";
-import { minimumPasswordLength } from "../../domain/password-policy";
 import type {
 	CustomerAlreadyExistsError,
 	CustomerRepository,
-} from "../ports/customer-repository.port";
+} from "#src/modules/auth/application/ports/customer-repository.port";
+import {
+	Customer,
+	type CustomerError,
+} from "#src/modules/auth/domain/customer";
+import { hashPassword } from "#src/modules/auth/domain/password-hasher";
+import { minimumPasswordLength } from "#src/modules/auth/domain/password-policy";
+import type { Clock } from "#src/shared/application/ports/clock";
+import type { IdGenerator } from "#src/shared/application/ports/id-generator";
+import { failure, type Result } from "#src/shared/result";
 
 type SignUpCommand = {
 	readonly companyName: string;
@@ -15,7 +18,7 @@ type SignUpCommand = {
 	readonly password: string;
 };
 
-type SignUpError =
+export type SignUpError =
 	| CustomerAlreadyExistsError
 	| CustomerError
 	| {
@@ -23,8 +26,14 @@ type SignUpError =
 			readonly message: string;
 	  };
 
+type SignUpDependencies = {
+	readonly customerRepository: CustomerRepository;
+	readonly clock: Clock;
+	readonly idGenerator: IdGenerator;
+};
+
 export class SignUpUseCase {
-	constructor(private readonly customerRepository: CustomerRepository) {}
+	constructor(private readonly dependencies: SignUpDependencies) {}
 
 	async execute({
 		companyName,
@@ -41,17 +50,19 @@ export class SignUpUseCase {
 		}
 
 		const customerResult = Customer.create({
-			id: randomUUID(),
+			id: this.dependencies.idGenerator.generate(),
 			companyName,
 			email,
 			passwordHash: await hashPassword({ password }),
-			now: new Date(),
+			now: this.dependencies.clock.now(),
 		});
 
 		if (!customerResult.success) {
 			return customerResult;
 		}
 
-		return this.customerRepository.add({ customer: customerResult.value });
+		return this.dependencies.customerRepository.add({
+			customer: customerResult.value,
+		});
 	}
 }

@@ -1,7 +1,14 @@
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { DatabaseModule } from "../../shared/infrastructure/database/database.module";
+import type { AppConfigService } from "#src/config/app.config";
+import { CLOCK, type Clock } from "#src/shared/application/ports/clock";
+import {
+	ID_GENERATOR,
+	type IdGenerator,
+} from "#src/shared/application/ports/id-generator";
+
+import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { CustomerRepository } from "./application/ports/customer-repository.port";
 import type { SessionRepository } from "./application/ports/session-repository.port";
 import { GetCurrentCustomerUseCase } from "./application/use-cases/get-current-customer.use-case";
@@ -30,37 +37,58 @@ const SESSION_REPOSITORY = Symbol("SESSION_REPOSITORY");
 		},
 		{
 			provide: SignUpUseCase,
-			inject: [CUSTOMER_REPOSITORY],
-			useFactory: (customerRepository: CustomerRepository) =>
-				new SignUpUseCase(customerRepository),
+			inject: [CUSTOMER_REPOSITORY, CLOCK, ID_GENERATOR],
+			useFactory: (
+				customerRepository: CustomerRepository,
+				clock: Clock,
+				idGenerator: IdGenerator,
+			) => new SignUpUseCase({ customerRepository, clock, idGenerator }),
 		},
 		{
 			provide: SignInUseCase,
-			inject: [CUSTOMER_REPOSITORY, SESSION_REPOSITORY, ConfigService],
+			inject: [
+				CUSTOMER_REPOSITORY,
+				SESSION_REPOSITORY,
+				ConfigService,
+				CLOCK,
+				ID_GENERATOR,
+			],
 			useFactory: (
 				customerRepository: CustomerRepository,
 				sessionRepository: SessionRepository,
-				configService: ConfigService,
+				configService: AppConfigService,
+				clock: Clock,
+				idGenerator: IdGenerator,
 			) =>
-				new SignInUseCase(
+				new SignInUseCase({
 					customerRepository,
 					sessionRepository,
-					configService.getOrThrow<number>("AUTH_SESSION_TTL_DAYS"),
-				),
+					sessionTtlDays: configService.get("AUTH_SESSION_TTL_DAYS", {
+						infer: true,
+					}),
+					clock,
+					idGenerator,
+				}),
 		},
 		{
 			provide: SignOutUseCase,
 			inject: [SESSION_REPOSITORY],
 			useFactory: (sessionRepository: SessionRepository) =>
-				new SignOutUseCase(sessionRepository),
+				new SignOutUseCase({ sessionRepository }),
 		},
 		{
 			provide: GetCurrentCustomerUseCase,
-			inject: [CUSTOMER_REPOSITORY, SESSION_REPOSITORY],
+			inject: [CUSTOMER_REPOSITORY, SESSION_REPOSITORY, CLOCK],
 			useFactory: (
 				customerRepository: CustomerRepository,
 				sessionRepository: SessionRepository,
-			) => new GetCurrentCustomerUseCase(customerRepository, sessionRepository),
+				clock: Clock,
+			) =>
+				new GetCurrentCustomerUseCase({
+					customerRepository,
+					sessionRepository,
+					clock,
+				}),
 		},
 		SessionAuthenticator,
 	],

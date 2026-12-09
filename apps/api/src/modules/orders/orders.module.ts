@@ -1,9 +1,16 @@
 import { Module } from "@nestjs/common";
-
-import { DatabaseModule } from "../../shared/infrastructure/database/database.module";
-import { AuthModule } from "../auth/auth.module";
-import type { ProductRepository } from "../catalog/application/ports/product-repository.port";
-import { CatalogModule, PRODUCT_REPOSITORY } from "../catalog/catalog.module";
+import { AuthModule } from "#src/modules/auth/auth.module";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import {
+	CatalogModule,
+	PRODUCT_REPOSITORY,
+} from "#src/modules/catalog/catalog.module";
+import { CLOCK, type Clock } from "#src/shared/application/ports/clock";
+import {
+	ID_GENERATOR,
+	type IdGenerator,
+} from "#src/shared/application/ports/id-generator";
+import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { OrderRepository } from "./application/ports/order-repository.port";
 import { CreateOrderUseCase } from "./application/use-cases/create-order.use-case";
 import { ListOrdersUseCase } from "./application/use-cases/list-orders.use-case";
@@ -22,17 +29,25 @@ const ORDER_REPOSITORY = Symbol("ORDER_REPOSITORY");
 		},
 		{
 			provide: CreateOrderUseCase,
-			inject: [PRODUCT_REPOSITORY, ORDER_REPOSITORY],
+			inject: [PRODUCT_REPOSITORY, ORDER_REPOSITORY, CLOCK, ID_GENERATOR],
 			useFactory: (
 				productRepository: ProductRepository,
 				orderRepository: OrderRepository,
-			) => new CreateOrderUseCase(productRepository, orderRepository),
+				clock: Clock,
+				idGenerator: IdGenerator,
+			) =>
+				new CreateOrderUseCase({
+					productRepository,
+					orderRepository,
+					clock,
+					idGenerator,
+				}),
 		},
 		{
 			provide: ListOrdersUseCase,
 			inject: [ORDER_REPOSITORY],
 			useFactory: (orderRepository: OrderRepository) =>
-				new ListOrdersUseCase(orderRepository),
+				new ListOrdersUseCase({ orderRepository }),
 		},
 	],
 })

@@ -1,5 +1,5 @@
-import type { Result } from "../../../../shared/result";
-import type { Customer } from "../../domain/customer";
+import type { Customer } from "#src/modules/auth/domain/customer";
+import type { Result } from "#src/shared/result";
 
 export type CustomerAlreadyExistsError = {
 	readonly code: "CUSTOMER_ALREADY_EXISTS";

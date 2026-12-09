@@ -1,9 +1,9 @@
-import { randomUUID } from "node:crypto";
-
-import { failure, type Result } from "../../../../shared/result";
-import type { ProductRepository } from "../../../catalog/application/ports/product-repository.port";
-import { Order, type OrderError } from "../../domain/order";
-import type { OrderRepository } from "../ports/order-repository.port";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
+import { Order, type OrderError } from "#src/modules/orders/domain/order";
+import type { Clock } from "#src/shared/application/ports/clock";
+import type { IdGenerator } from "#src/shared/application/ports/id-generator";
+import { failure, type Result } from "#src/shared/result";
 
 type CreateOrderCommand = {
 	readonly customerId: string;
@@ -13,24 +13,30 @@ type CreateOrderCommand = {
 	}>;
 };
 
-type CreateOrderError =
+export type CreateOrderError =
 	| OrderError
 	| {
 			readonly code: "PRODUCT_NOT_FOUND";
 			readonly message: string;
 	  };
 
+type CreateOrderDependencies = {
+	readonly productRepository: ProductRepository;
+	readonly orderRepository: OrderRepository;
+	readonly clock: Clock;
+	readonly idGenerator: IdGenerator;
+};
+
 export class CreateOrderUseCase {
-	constructor(
-		private readonly productRepository: ProductRepository,
-		private readonly orderRepository: OrderRepository,
-	) {}
+	constructor(private readonly dependencies: CreateOrderDependencies) {}
 
 	async execute({
 		customerId,
 		lines,
 	}: CreateOrderCommand): Promise<Result<Order, CreateOrderError>> {
-		const products = await this.productRepository.findActiveByIds({
+		const { productRepository, orderRepository, clock, idGenerator } =
+			this.dependencies;
+		const products = await productRepository.findActiveByIds({
 			productIds: lines.map((line) => line.productId),
 		});
 		const productsById = new Map(
@@ -43,7 +49,7 @@ export class CreateOrderUseCase {
 				? []
 				: [
 						{
-							id: randomUUID(),
+							id: idGenerator.generate(),
 							productId: product.id,
 							sku: product.sku,
 							productName: product.name,
@@ -64,14 +70,14 @@ export class CreateOrderUseCase {
 		}
 
 		const result = Order.create({
-			id: randomUUID(),
+			id: idGenerator.generate(),
 			customerId,
 			lines: orderLines,
-			now: new Date(),
+			now: clock.now(),
 		});
 
 		if (result.success) {
-			await this.orderRepository.save({ order: result.value });
+			await orderRepository.save({ order: result.value });
 		}
 
 		return result;

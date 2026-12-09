@@ -1,4 +1,4 @@
-import type { Customer } from "../../domain/customer";
+import type { Customer } from "#src/modules/auth/domain/customer";
 
 export type CustomerResponseDto = {
 	readonly id: string;

@@ -1,4 +1,4 @@
-import type { Order } from "../../domain/order";
+import type { Order } from "#src/modules/orders/domain/order";
 
 export type OrderRepository = {
 	save(params: { readonly order: Order }): Promise<void>;

@@ -1,4 +1,8 @@
-import type { Order, OrderLine, OrderStatus } from "../../domain/order";
+import type {
+	Order,
+	OrderLine,
+	OrderStatus,
+} from "#src/modules/orders/domain/order";
 
 export type OrderResponseDto = {
 	readonly id: string;

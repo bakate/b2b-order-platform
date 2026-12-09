@@ -1,4 +1,4 @@
-import type { ResponseSchema } from "../../../../shared/presentation/openapi-schema";
+import type { ResponseSchema } from "#src/shared/presentation/openapi-schema";
 
 export const listProductsResponseOpenApiSchema: ResponseSchema = {
 	type: "object",

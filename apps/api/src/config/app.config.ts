@@ -1,3 +1,4 @@
+import type { ConfigService } from "@nestjs/config";
 import { z } from "zod";
 
 const defaultPort = 3000;
@@ -8,9 +9,18 @@ const defaultSessionTtlDays = 7;
 const defaultDatabaseUrl =
 	"postgres://b2b_order_platform:b2b_order_platform@localhost:5432/b2b_order_platform";
 
+const emptyToUndefined = (value: unknown): unknown =>
+	value === "" ? undefined : value;
+
 const appConfigSchema = z.object({
+	NODE_ENV: z
+		.enum(["development", "test", "production"])
+		.default("development"),
 	PORT: z.coerce.number().int().positive().default(defaultPort),
-	CORS_ORIGIN: z.string().trim().min(1).optional(),
+	CORS_ORIGIN: z.preprocess(
+		emptyToUndefined,
+		z.string().trim().min(1).optional(),
+	),
 	API_RATE_LIMIT_TTL_MS: z.coerce
 		.number()
 		.int()
@@ -36,6 +46,8 @@ const appConfigSchema = z.object({
 
 export type AppConfig = z.infer<typeof appConfigSchema>;
 
+export type AppConfigService = ConfigService<AppConfig, true>;
+
 export function validateAppConfig(config: Record<string, unknown>): AppConfig {
 	const result = appConfigSchema.safeParse(config);
 
@@ -43,6 +55,7 @@ export function validateAppConfig(config: Record<string, unknown>): AppConfig {
 		return result.data;
 	}
 
+	// Issues carry the path and our message only, never the rejected value: a secret stays out of the logs.
 	const message = result.error.issues
 		.map((issue) => `${issue.path.join(".")}: ${issue.message}`)
 		.join("; ");

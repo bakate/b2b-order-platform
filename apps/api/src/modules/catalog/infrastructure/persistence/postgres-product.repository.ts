@@ -1,9 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Pool } from "pg";
-
-import { DATABASE_POOL } from "../../../../shared/infrastructure/database/database-pool.provider";
-import type { ProductRepository } from "../../application/ports/product-repository.port";
-import { Product } from "../../domain/product";
+import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
+import { Product } from "#src/modules/catalog/domain/product";
+import { DATABASE_POOL } from "#src/shared/infrastructure/database/database-pool.provider";
 
 type ProductRow = {
 	readonly id: string;

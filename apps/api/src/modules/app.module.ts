@@ -3,8 +3,12 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
-import { validateAppConfig } from "../config/app.config";
-import { HttpExceptionFilter } from "../shared/presentation/http-exception.filter";
+import {
+	type AppConfigService,
+	validateAppConfig,
+} from "#src/config/app.config";
+import { SharedModule } from "#src/shared/infrastructure/shared.module";
+import { HttpExceptionFilter } from "#src/shared/presentation/http-exception.filter";
 import { AuthModule } from "./auth/auth.module";
 import { CatalogModule } from "./catalog/catalog.module";
 import { HealthController } from "./health/presentation/health.controller";
@@ -18,12 +22,13 @@ const FEATURES_MODULES = [AuthModule, CatalogModule, OrdersModule];
 			isGlobal: true,
 			validate: validateAppConfig,
 		}),
+		SharedModule,
 		ThrottlerModule.forRootAsync({
 			inject: [ConfigService],
-			useFactory: (configService: ConfigService) => [
+			useFactory: (configService: AppConfigService) => [
 				{
-					ttl: configService.getOrThrow<number>("API_RATE_LIMIT_TTL_MS"),
-					limit: configService.getOrThrow<number>("API_RATE_LIMIT_LIMIT"),
+					ttl: configService.get("API_RATE_LIMIT_TTL_MS", { infer: true }),
+					limit: configService.get("API_RATE_LIMIT_LIMIT", { infer: true }),
 				},
 			],
 		}),

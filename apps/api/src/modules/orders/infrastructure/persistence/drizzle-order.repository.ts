@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 
 import type { OrderRepository } from "#src/modules/orders/application/ports/order-repository.port";
 import { Order, type OrderLine } from "#src/modules/orders/domain/order";
@@ -47,8 +47,7 @@ export class DrizzleOrderRepository implements OrderRepository {
 					orderLinesTable.orderId,
 					orderRows.map((row) => row.id),
 				),
-			)
-			.orderBy(asc(orderLinesTable.productName));
+			);
 		const linesByOrderId = Map.groupBy(lineRows, (row) => row.orderId);
 
 		return orderRows.map((row) =>

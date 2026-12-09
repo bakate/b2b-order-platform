@@ -7,6 +7,10 @@
     "check:api-contract": "pnpm generate:api && git diff --exit-code -- apps/api/openapi/openapi.json apps/web/src/generated/api",
     "check-types": "turbo run check-types",
     "clean": "turbo run clean",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter api db:generate",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:up": "docker compose up -d --wait postgres",
     "dev": "turbo run dev",
     "format": "turbo run format",
     "generate:api": "pnpm --filter api generate:openapi && pnpm --filter @workspace/openapi-codegen generate",
@@ -15,6 +19,7 @@
     "prepare": "husky",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
+    "test:e2e": "turbo run test:e2e",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {

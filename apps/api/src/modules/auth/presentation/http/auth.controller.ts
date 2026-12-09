@@ -20,7 +20,6 @@ import {
 	ApiTags,
 	ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-
 import type { AppConfigService } from "#src/config/app.config";
 import { SignInUseCase } from "#src/modules/auth/application/use-cases/sign-in.use-case";
 import { SignOutUseCase } from "#src/modules/auth/application/use-cases/sign-out.use-case";
@@ -50,6 +49,7 @@ import {
 	authProblemBySignUpError,
 	authProblems,
 } from "./auth-problems";
+import { AUTH_CONTROLLER_PATH, authRoutes } from "./auth-routes";
 import {
 	type AuthCustomerResponseDto,
 	type AuthSessionResponseDto,
@@ -82,7 +82,7 @@ type HttpResponse = {
 };
 
 @ApiTags("Auth")
-@Controller("auth")
+@Controller(AUTH_CONTROLLER_PATH)
 export class AuthController {
 	constructor(
 		@Inject(SignUpUseCase)
@@ -97,7 +97,7 @@ export class AuthController {
 		private readonly configService: AppConfigService,
 	) {}
 
-	@Post("sign-up")
+	@Post(authRoutes.signUp)
 	@ApiOperation({ summary: "Create a customer account" })
 	@ApiBody({ schema: signUpBodyOpenApiSchema })
 	@ApiCreatedResponse({
@@ -150,7 +150,7 @@ export class AuthController {
 		return { customer: toCustomerResponseDto({ customer: result.value }) };
 	}
 
-	@Post("sign-in")
+	@Post(authRoutes.signIn)
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: "Sign in and receive a session cookie" })
 	@ApiBody({ schema: signInBodyOpenApiSchema })
@@ -200,7 +200,7 @@ export class AuthController {
 		return { customer: toCustomerResponseDto({ customer }) };
 	}
 
-	@Get("me")
+	@Get(authRoutes.me)
 	@ApiOperation({ summary: "Get the signed-in customer" })
 	@ApiOkResponse({
 		description: "Customer returned.",
@@ -220,7 +220,7 @@ export class AuthController {
 		return { customer: toCustomerResponseDto({ customer }) };
 	}
 
-	@Get("session")
+	@Get(authRoutes.session)
 	@ApiOperation({ summary: "Get the current session, if any" })
 	@ApiOkResponse({
 		description: "The signed-in customer, or null.",
@@ -238,7 +238,7 @@ export class AuthController {
 		};
 	}
 
-	@Post("sign-out")
+	@Post(authRoutes.signOut)
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: "Sign out and clear the session cookie" })
 	@ApiOkResponse({

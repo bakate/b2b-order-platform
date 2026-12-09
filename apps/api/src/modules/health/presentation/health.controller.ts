@@ -1,12 +1,14 @@
 import { Controller, Get } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 
+import { HEALTH_CONTROLLER_PATH } from "#src/shared/presentation/api-routes";
+
 type HealthResponse = {
 	readonly status: "ok";
 };
 
 @ApiTags("Health")
-@Controller("health")
+@Controller(HEALTH_CONTROLLER_PATH)
 export class HealthController {
 	@Get()
 	@ApiOperation({ summary: "Check API health" })

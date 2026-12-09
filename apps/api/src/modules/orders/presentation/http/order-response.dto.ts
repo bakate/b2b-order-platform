@@ -22,6 +22,9 @@ export type ListOrdersResponseDto = {
 	readonly orders: ReadonlyArray<OrderResponseDto>;
 };
 
+const byProductName = (left: OrderLine, right: OrderLine): number =>
+	left.productName.localeCompare(right.productName);
+
 export const toOrderResponseDto = ({
 	order,
 }: {
@@ -32,6 +35,6 @@ export const toOrderResponseDto = ({
 	status: order.status,
 	totalCents: order.totalCents,
 	currency: order.currency,
-	lines: order.lines,
+	lines: order.lines.toSorted(byProductName),
 	createdAt: order.createdAt.toISOString(),
 });

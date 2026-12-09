@@ -17,6 +17,6 @@
 		"noImplicitAny": true,
 		"types": ["node"]
 	},
-	"include": ["src", "scripts"],
+	"include": ["src", "test", "scripts", "drizzle.config.ts"],
 	"exclude": ["dist", "node_modules"]
 }

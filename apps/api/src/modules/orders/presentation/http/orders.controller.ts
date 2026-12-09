@@ -41,6 +41,7 @@ import {
 	type ListOrdersResponseDto,
 	toOrderResponseDto,
 } from "./order-response.dto";
+import { ORDERS_CONTROLLER_PATH } from "./order-routes";
 import {
 	createOrderBodyOpenApiSchema,
 	createOrderResponseOpenApiSchema,
@@ -59,7 +60,7 @@ import {
 		},
 	},
 })
-@Controller("orders")
+@Controller(ORDERS_CONTROLLER_PATH)
 export class OrdersController {
 	constructor(
 		@Inject(CreateOrderUseCase)

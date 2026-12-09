@@ -1,20 +1,28 @@
 import { Module } from "@nestjs/common";
 
-import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
-import type { ProductRepository } from "./application/ports/product-repository.port";
+import {
+	DATABASE,
+	type Database,
+} from "#src/shared/infrastructure/database/database.module";
+import {
+	PRODUCT_REPOSITORY,
+	type ProductRepository,
+} from "./application/ports/product-repository.port";
 import { ListProductsUseCase } from "./application/use-cases/list-products.use-case";
-import { PostgresProductRepository } from "./infrastructure/persistence/postgres-product.repository";
+import { DrizzleProductRepository } from "./infrastructure/persistence/drizzle-product.repository";
+import { InMemoryProductRepository } from "./infrastructure/persistence/in-memory-product.repository";
 import { CatalogController } from "./presentation/http/catalog.controller";
 
-export const PRODUCT_REPOSITORY = Symbol("PRODUCT_REPOSITORY");
-
 @Module({
-	imports: [DatabaseModule],
 	controllers: [CatalogController],
 	providers: [
 		{
 			provide: PRODUCT_REPOSITORY,
-			useClass: PostgresProductRepository,
+			inject: [DATABASE],
+			useFactory: (database: Database | null): ProductRepository =>
+				database === null
+					? new InMemoryProductRepository()
+					: new DrizzleProductRepository(database),
 		},
 		{
 			provide: ListProductsUseCase,

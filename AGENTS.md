@@ -179,6 +179,8 @@ Follow the structure of these modules when adding a new one:
 
 Use cases are plain TypeScript. Wire them with `useFactory` in the Nest module.
 
+Follow `CODING_STANDARDS.md`, use the terms of `GLOSSARY.md`, and respect the decisions in `docs/adr/` (index in `docs/adr/README.md`). `docs/security.md` lists the known security limits.
+
 API conventions:
 
 - An import that leaves its directory uses `#src/*` (`#src/shared/result`). Never write `../`. A new script that runs the sources must set the `development` condition.
@@ -186,6 +188,19 @@ API conventions:
 - Read the config through `AppConfigService` with `{ infer: true }`, never through `process.env`.
 - Every error is an RFC 9457 problem (`ProblemDetailsException`). Each module maps its use case error codes to problems in one table (`order-problems.ts`, `auth-problems.ts`). A published `type` never changes.
 - After an API contract change, run `pnpm generate:api` and commit the result.
+- A repository port has a Drizzle and an in-memory adapter with the same semantics. After changing a `*.table.ts`, run `pnpm db:generate --name <change>` and commit the SQL in `apps/api/drizzle`.
+- Check a change with `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e` and `pnpm build`.
+
+### Local Database
+
+```bash
+pnpm db:up
+cp apps/api/.env.example apps/api/.env
+pnpm db:migrate
+pnpm dev
+```
+
+Without `apps/api/.env`, the API runs with `PERSISTENCE=memory` and needs no Docker.
 
 ## Terraform Infrastructure
 
@@ -432,12 +447,15 @@ EC2 reads SSM parameters
 → database migrations run
 ```
 
-Before implementing this flow, inspect:
+What the API expects for this flow:
 
-- the ORM currently used
-- expected environment variables
-- migration commands
-- the API configuration module
+- ORM: Drizzle, with SQL migrations in `apps/api/drizzle` (shipped in the image).
+- Environment: `PERSISTENCE=postgres` and `DATABASE_URL=postgres://<user>:<password>@<host>:<port>/<name>`. With `NODE_ENV=production` (set by the Dockerfile), the API refuses to start without both.
+- Migrations and catalog seed, run once per release before restarting the API:
+
+```bash
+sudo docker compose run --rm api node apps/api/dist/shared/infrastructure/database/migrate.js
+```
 
 ## Terraform User Data
 

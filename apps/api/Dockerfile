@@ -48,4 +48,6 @@ COPY --from=builder /app/apps/api/drizzle ./apps/api/drizzle
 
 EXPOSE 3000
 
-CMD ["node", "apps/api/dist/main.js"]
+# Applies the migrations and seeds the catalog (both idempotent), then replaces the shell
+# with the API so that it receives SIGTERM directly.
+CMD ["sh", "-c", "node apps/api/dist/shared/infrastructure/database/migrate.js && exec node apps/api/dist/main.js"]

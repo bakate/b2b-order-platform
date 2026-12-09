@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -37,10 +40,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run tests
+      - name: Lint and format (Biome)
+        run: pnpm turbo run check
+
+      - name: Typecheck
+        run: pnpm turbo run typecheck
+
+      - name: Unit tests
         run: pnpm turbo run test
         env:
           CI: true
+
+      - name: Build
+        run: pnpm turbo run build
 
       - name: Check generated API contract
         run: pnpm check:api-contract

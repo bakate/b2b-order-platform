@@ -5,7 +5,7 @@
 	"main": "dist/main.js",
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
-		"check": "biome check --write .",
+		"check": "biome check .",
 		"clean": "rm -rf dist coverage .turbo .cache",
 		"dev": "tsx watch src/main.ts",
 		"format": "biome format --write .",

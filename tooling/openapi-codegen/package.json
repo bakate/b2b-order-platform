@@ -4,7 +4,7 @@
 	"version": "0.1.0",
 	"type": "module",
 	"scripts": {
-		"check": "biome check --write .",
+		"check": "biome check .",
 		"format": "biome format --write .",
 		"generate": "openapi-ts",
 		"lint": "biome lint ."

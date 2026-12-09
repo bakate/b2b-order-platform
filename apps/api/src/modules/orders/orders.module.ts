@@ -1,31 +1,40 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "#src/modules/auth/auth.module";
-import type { ProductRepository } from "#src/modules/catalog/application/ports/product-repository.port";
 import {
-	CatalogModule,
 	PRODUCT_REPOSITORY,
-} from "#src/modules/catalog/catalog.module";
+	type ProductRepository,
+} from "#src/modules/catalog/application/ports/product-repository.port";
+import { CatalogModule } from "#src/modules/catalog/catalog.module";
 import { CLOCK, type Clock } from "#src/shared/application/ports/clock";
 import {
 	ID_GENERATOR,
 	type IdGenerator,
 } from "#src/shared/application/ports/id-generator";
-import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
-import type { OrderRepository } from "./application/ports/order-repository.port";
+import {
+	DATABASE,
+	type Database,
+} from "#src/shared/infrastructure/database/database.module";
+import {
+	ORDER_REPOSITORY,
+	type OrderRepository,
+} from "./application/ports/order-repository.port";
 import { CreateOrderUseCase } from "./application/use-cases/create-order.use-case";
 import { ListOrdersUseCase } from "./application/use-cases/list-orders.use-case";
-import { PostgresOrderRepository } from "./infrastructure/persistence/postgres-order.repository";
+import { DrizzleOrderRepository } from "./infrastructure/persistence/drizzle-order.repository";
+import { InMemoryOrderRepository } from "./infrastructure/persistence/in-memory-order.repository";
 import { OrdersController } from "./presentation/http/orders.controller";
 
-const ORDER_REPOSITORY = Symbol("ORDER_REPOSITORY");
-
 @Module({
-	imports: [AuthModule, CatalogModule, DatabaseModule],
+	imports: [AuthModule, CatalogModule],
 	controllers: [OrdersController],
 	providers: [
 		{
 			provide: ORDER_REPOSITORY,
-			useClass: PostgresOrderRepository,
+			inject: [DATABASE],
+			useFactory: (database: Database | null): OrderRepository =>
+				database === null
+					? new InMemoryOrderRepository()
+					: new DrizzleOrderRepository(database),
 		},
 		{
 			provide: CreateOrderUseCase,

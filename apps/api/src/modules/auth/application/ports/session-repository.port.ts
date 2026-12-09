@@ -13,3 +13,5 @@ export type SessionRepository = {
 	}): Promise<SessionRecord | null>;
 	deleteByTokenHash(params: { readonly tokenHash: string }): Promise<void>;
 };
+
+export const SESSION_REPOSITORY = Symbol("SESSION_REPOSITORY");

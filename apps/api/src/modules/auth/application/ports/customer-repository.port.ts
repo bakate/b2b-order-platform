@@ -14,3 +14,5 @@ export type CustomerRepository = {
 	findByEmail(params: { readonly email: string }): Promise<Customer | null>;
 	findById(params: { readonly customerId: string }): Promise<Customer | null>;
 };
+
+export const CUSTOMER_REPOSITORY = Symbol("CUSTOMER_REPOSITORY");

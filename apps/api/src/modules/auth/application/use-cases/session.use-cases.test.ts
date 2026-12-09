@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-	createInMemoryCustomerRepository,
-	createInMemorySessionRepository,
-} from "#src/modules/auth/application/testing/in-memory-auth-repositories";
+import { InMemoryCustomerRepository } from "#src/modules/auth/infrastructure/persistence/in-memory-customer.repository";
+import { InMemorySessionRepository } from "#src/modules/auth/infrastructure/persistence/in-memory-session.repository";
 import { createSequentialIdGenerator } from "#src/shared/application/testing/sequential-id-generator";
 import { createTestClock } from "#src/shared/application/testing/test-clock";
 import { GetCurrentCustomerUseCase } from "./get-current-customer.use-case";
@@ -76,8 +74,8 @@ describe("customer session", () => {
 });
 
 const createSignedUpCustomer = async () => {
-	const customerRepository = createInMemoryCustomerRepository();
-	const sessionRepository = createInMemorySessionRepository();
+	const customerRepository = new InMemoryCustomerRepository();
+	const sessionRepository = new InMemorySessionRepository();
 	const clock = createTestClock({ now: new Date("2026-01-01T00:00:00Z") });
 	const idGenerator = createSequentialIdGenerator();
 	const signInUseCase = new SignInUseCase({

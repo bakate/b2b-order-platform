@@ -7,6 +7,7 @@ import {
 	type AppConfigService,
 	validateAppConfig,
 } from "#src/config/app.config";
+import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import { SharedModule } from "#src/shared/infrastructure/shared.module";
 import { HttpExceptionFilter } from "#src/shared/presentation/http-exception.filter";
 import { AuthModule } from "./auth/auth.module";
@@ -20,9 +21,11 @@ const FEATURES_MODULES = [AuthModule, CatalogModule, OrdersModule];
 	imports: [
 		ConfigModule.forRoot({
 			isGlobal: true,
+			ignoreEnvFile: process.env.NODE_ENV === "test",
 			validate: validateAppConfig,
 		}),
 		SharedModule,
+		DatabaseModule,
 		ThrottlerModule.forRootAsync({
 			inject: [ConfigService],
 			useFactory: (configService: AppConfigService) => [

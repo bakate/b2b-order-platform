@@ -6,3 +6,5 @@ export type OrderRepository = {
 		readonly customerId: string;
 	}): Promise<ReadonlyArray<Order>>;
 };
+
+export const ORDER_REPOSITORY = Symbol("ORDER_REPOSITORY");

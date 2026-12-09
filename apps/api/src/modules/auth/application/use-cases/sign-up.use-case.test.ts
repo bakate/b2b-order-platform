@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createInMemoryCustomerRepository } from "#src/modules/auth/application/testing/in-memory-auth-repositories";
+import { InMemoryCustomerRepository } from "#src/modules/auth/infrastructure/persistence/in-memory-customer.repository";
 import { createSequentialIdGenerator } from "#src/shared/application/testing/sequential-id-generator";
 import { createTestClock } from "#src/shared/application/testing/test-clock";
 import { SignUpUseCase } from "./sign-up.use-case";
@@ -57,7 +57,7 @@ describe("SignUpUseCase", () => {
 
 const createSignUpUseCase = () =>
 	new SignUpUseCase({
-		customerRepository: createInMemoryCustomerRepository(),
+		customerRepository: new InMemoryCustomerRepository(),
 		clock: createTestClock({ now: new Date("2026-01-01T00:00:00Z") }),
 		idGenerator: createSequentialIdGenerator(),
 	});

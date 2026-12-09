@@ -1,14 +1,14 @@
-output "api_public_ip" {
-  description = "Public Elastic IP of the EC2 instance"
-  value       = aws_eip.api.public_ip
+output "api_url" {
+  description = "Public URL of the API on Render. Netlify proxies /api/* to it."
+  value       = render_web_service.api.url
 }
 
-output "rds_endpoint" {
-  description = "RDS endpoint, accessible only from the VPC"
-  value       = aws_db_instance.main.address
+output "api_health_url" {
+  description = "Health check of the API."
+  value       = "${render_web_service.api.url}/api/health"
 }
 
-output "ssm_connect_command" {
-  description = "Command to connect to the EC2 instance through SSM"
-  value       = "aws ssm start-session --target ${aws_instance.api.id} --region ${var.aws_region}"
+output "neon_project_id" {
+  description = "Neon project that hosts the database."
+  value       = neon_project.this.id
 }

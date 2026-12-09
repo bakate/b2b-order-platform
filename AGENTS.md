@@ -179,6 +179,14 @@ Follow the structure of these modules when adding a new one:
 
 Use cases are plain TypeScript. Wire them with `useFactory` in the Nest module.
 
+API conventions:
+
+- An import that leaves its directory uses `#src/*` (`#src/shared/result`). Never write `../`. A new script that runs the sources must set the `development` condition.
+- A use case takes its dependencies as one named object. It reads time and ids from the `Clock` and `IdGenerator` ports, never from `new Date()` or `randomUUID()`.
+- Read the config through `AppConfigService` with `{ infer: true }`, never through `process.env`.
+- Every error is an RFC 9457 problem (`ProblemDetailsException`). Each module maps its use case error codes to problems in one table (`order-problems.ts`, `auth-problems.ts`). A published `type` never changes.
+- After an API contract change, run `pnpm generate:api` and commit the result.
+
 ## Terraform Infrastructure
 
 Terraform currently provisions:

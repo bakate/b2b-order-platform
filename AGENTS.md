@@ -274,6 +274,9 @@ Runtime files:
 ```text
 /opt/app/Caddyfile
 /opt/app/docker-compose.yml
+/opt/app/render-env.sh            writes /opt/app/.env from SSM
+/opt/app/.env                     PERSISTENCE and DATABASE_URL, root only (mode 600)
+/opt/app/certs/rds-global-bundle.pem
 ```
 
 ### Caddy
@@ -307,7 +310,13 @@ services:
     restart: unless-stopped
     expose:
       - '3000'
+    env_file:
+      - .env
+    volumes:
+      - ./certs:/etc/ssl/rds:ro
 ```
+
+Without `/opt/app/.env`, `docker compose up` fails: run `/opt/app/render-env.sh` first.
 
 Useful commands:
 
@@ -353,6 +362,12 @@ The EC2 instance uses AMD64.
 
 Building `linux/amd64` locally through QEMU was unreliable. The current strategy is therefore to build the API image directly on EC2.
 
+The repository is public. On a new instance, clone it once:
+
+```bash
+sudo git clone https://github.com/bakate/b2b-order-platform.git /opt/b2b-order-platform
+```
+
 Update and build on EC2:
 
 ```bash
@@ -366,14 +381,19 @@ sudo docker build \
 	.
 ```
 
-Restart the API:
+Deploy the new image, in this order:
 
 ```bash
+sudo /opt/app/render-env.sh
+
 cd /opt/app
 
-sudo docker compose up -d --force-recreate api
+sudo docker compose run --rm api node apps/api/dist/shared/infrastructure/database/migrate.js
+sudo docker compose up -d --force-recreate
 sudo docker compose logs --tail=100 api
 ```
+
+The migration also seeds the catalog. Both steps are idempotent.
 
 Do not assume that the remote EC2 working tree matches the local repository. Always inspect or update it first.
 
@@ -387,7 +407,7 @@ Docker builds previously caused SSM to become unavailable with:
 TargetNotConnected
 ```
 
-A 2 GiB swap file was added manually.
+`user_data` creates a 2 GiB swap file at `/swapfile` and registers it in `/etc/fstab`.
 
 Check memory before heavy builds:
 
@@ -401,11 +421,6 @@ Expected swap:
 Swap: approximately 2.0 GiB
 ```
 
-Future infrastructure changes should make swap creation persistent in:
-
-```text
-terraform/user_data.sh.tpl
-```
 
 ## RDS and SSM Parameters
 
@@ -427,8 +442,6 @@ EC2 has IAM permission to read:
 parameter/b2b-order-platform/*
 ```
 
-The NestJS API is not yet fully connected to RDS.
-
 Do not pass unresolved SSM parameter paths directly to the container, such as:
 
 ```text
@@ -437,24 +450,32 @@ DB_HOST_SSM=/b2b-order-platform/db/host
 
 That only passes the parameter name, not its value.
 
-The intended future flow is:
+The flow:
 
 ```text
-EC2 reads SSM parameters
-→ creates /opt/app/.env
-→ Docker Compose loads env_file
+/opt/app/render-env.sh reads the SSM parameters (instance role)
+→ writes /opt/app/.env (mode 600)
+→ Docker Compose loads it with env_file
+→ migrate.js applies the Drizzle migrations and seeds the catalog
 → NestJS connects to RDS
-→ database migrations run
 ```
 
-What the API expects for this flow:
+`.env` holds:
 
-- ORM: Drizzle, with SQL migrations in `apps/api/drizzle` (shipped in the image).
-- Environment: `PERSISTENCE=postgres` and `DATABASE_URL=postgres://<user>:<password>@<host>:<port>/<name>`. With `NODE_ENV=production` (set by the Dockerfile), the API refuses to start without both.
-- Migrations and catalog seed, run once per release before restarting the API:
+```text
+PERSISTENCE=postgres
+DATABASE_URL=postgres://<user>:<password>@<host>:<port>/<name>?sslmode=verify-full&sslrootcert=/etc/ssl/rds/rds-global-bundle.pem
+```
+
+RDS PostgreSQL requires TLS. `verify-full` checks the RDS certificate against the AWS CA bundle that `user_data` downloads and Compose mounts read-only. With `NODE_ENV=production` (set by the Dockerfile), the API refuses to start without `PERSISTENCE=postgres` and `DATABASE_URL`.
+
+Rerun `render-env.sh` after a password change. The script is generated from `terraform/render_env.sh.tpl`.
+
+Check from EC2, without printing the password:
 
 ```bash
-sudo docker compose run --rm api node apps/api/dist/shared/infrastructure/database/migrate.js
+sudo grep -c '^DATABASE_URL=postgres://' /opt/app/.env
+sudo stat -c '%a %U' /opt/app/.env
 ```
 
 ## Terraform User Data
@@ -465,14 +486,14 @@ File:
 terraform/user_data.sh.tpl
 ```
 
-It installs Docker and creates runtime files under `/opt/app`.
+It installs Docker, the AWS CLI and a persistent 2 GiB swap file. It downloads the RDS CA bundle and creates the runtime files under `/opt/app`, including `render-env.sh`. It does not render `.env`: the SSM parameters may not exist yet when the instance boots, and the script runs at each deployment.
 
 It should remain minimal and must not:
 
 - configure HTTPS
 - retrieve the EC2 public hostname
 - expose port `443`
-- manage TLS volumes
+- manage TLS volumes for Caddy (the read-only RDS CA bundle mount is the database client's, not HTTPS)
 - inject unresolved `DB_*_SSM` paths
 - inject unnecessary CORS configuration
 

@@ -20,7 +20,7 @@ describe("ListProductsUseCase", () => {
 				return [];
 			},
 		};
-		const useCase = new ListProductsUseCase(productRepository);
+		const useCase = new ListProductsUseCase({ productRepository });
 
 		const products = await useCase.execute();
 

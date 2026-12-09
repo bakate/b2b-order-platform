@@ -6,11 +6,15 @@ type ListOrdersQuery = {
 };
 
 export class ListOrdersUseCase {
-	constructor(private readonly orderRepository: OrderRepository) {}
+	constructor(
+		private readonly dependencies: {
+			readonly orderRepository: OrderRepository;
+		},
+	) {}
 
 	async execute({
 		customerId,
 	}: ListOrdersQuery): Promise<ReadonlyArray<Order>> {
-		return this.orderRepository.findByCustomerId({ customerId });
+		return this.dependencies.orderRepository.findByCustomerId({ customerId });
 	}
 }

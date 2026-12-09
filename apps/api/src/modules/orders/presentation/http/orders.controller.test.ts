@@ -1,6 +1,5 @@
 import { ConfigService } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
-
 import {
 	createInMemoryCustomerRepository,
 	createInMemorySessionRepository,
@@ -13,6 +12,8 @@ import { Product } from "#src/modules/catalog/domain/product";
 import { CreateOrderUseCase } from "#src/modules/orders/application/use-cases/create-order.use-case";
 import { ListOrdersUseCase } from "#src/modules/orders/application/use-cases/list-orders.use-case";
 import type { Order } from "#src/modules/orders/domain/order";
+import { createSequentialIdGenerator } from "#src/shared/application/testing/sequential-id-generator";
+import { createTestClock } from "#src/shared/application/testing/test-clock";
 import { OrdersController } from "./orders.controller";
 
 const request = { lines: [{ productId: "coffee", quantity: 1 }] };
@@ -71,27 +72,45 @@ const createSystemUnderTest = () => {
 		findActiveByIds: async () => products,
 	};
 
+	const clock = createTestClock({ now: new Date("2026-01-01T00:00:00Z") });
+	const idGenerator = createSequentialIdGenerator();
+
 	return {
 		controller: new OrdersController(
-			new CreateOrderUseCase(productRepository, orderRepository),
-			new ListOrdersUseCase(orderRepository),
+			new CreateOrderUseCase({
+				productRepository,
+				orderRepository,
+				clock,
+				idGenerator,
+			}),
+			new ListOrdersUseCase({ orderRepository }),
 			new SessionAuthenticator(
-				new GetCurrentCustomerUseCase(customerRepository, sessionRepository),
+				new GetCurrentCustomerUseCase({
+					customerRepository,
+					sessionRepository,
+					clock,
+				}),
 				new ConfigService({ AUTH_SESSION_COOKIE_NAME: "session" }),
 			),
 		),
 		signInAs: async (email: string) => {
 			const password = "correct-horse";
-			await new SignUpUseCase(customerRepository).execute({
+			await new SignUpUseCase({
+				customerRepository,
+				clock,
+				idGenerator,
+			}).execute({
 				companyName: "Acme",
 				email,
 				password,
 			});
-			const result = await new SignInUseCase(
+			const result = await new SignInUseCase({
 				customerRepository,
 				sessionRepository,
-				7,
-			).execute({ email, password });
+				sessionTtlDays: 7,
+				clock,
+				idGenerator,
+			}).execute({ email, password });
 
 			if (!result.success) {
 				throw new Error(result.error.message);

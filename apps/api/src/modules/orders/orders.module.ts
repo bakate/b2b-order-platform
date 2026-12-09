@@ -5,6 +5,11 @@ import {
 	CatalogModule,
 	PRODUCT_REPOSITORY,
 } from "#src/modules/catalog/catalog.module";
+import { CLOCK, type Clock } from "#src/shared/application/ports/clock";
+import {
+	ID_GENERATOR,
+	type IdGenerator,
+} from "#src/shared/application/ports/id-generator";
 import { DatabaseModule } from "#src/shared/infrastructure/database/database.module";
 import type { OrderRepository } from "./application/ports/order-repository.port";
 import { CreateOrderUseCase } from "./application/use-cases/create-order.use-case";
@@ -24,17 +29,25 @@ const ORDER_REPOSITORY = Symbol("ORDER_REPOSITORY");
 		},
 		{
 			provide: CreateOrderUseCase,
-			inject: [PRODUCT_REPOSITORY, ORDER_REPOSITORY],
+			inject: [PRODUCT_REPOSITORY, ORDER_REPOSITORY, CLOCK, ID_GENERATOR],
 			useFactory: (
 				productRepository: ProductRepository,
 				orderRepository: OrderRepository,
-			) => new CreateOrderUseCase(productRepository, orderRepository),
+				clock: Clock,
+				idGenerator: IdGenerator,
+			) =>
+				new CreateOrderUseCase({
+					productRepository,
+					orderRepository,
+					clock,
+					idGenerator,
+				}),
 		},
 		{
 			provide: ListOrdersUseCase,
 			inject: [ORDER_REPOSITORY],
 			useFactory: (orderRepository: OrderRepository) =>
-				new ListOrdersUseCase(orderRepository),
+				new ListOrdersUseCase({ orderRepository }),
 		},
 	],
 })

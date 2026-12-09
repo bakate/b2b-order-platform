@@ -2,9 +2,13 @@ import type { ProductRepository } from "#src/modules/catalog/application/ports/p
 import type { Product } from "#src/modules/catalog/domain/product";
 
 export class ListProductsUseCase {
-	constructor(private readonly productRepository: ProductRepository) {}
+	constructor(
+		private readonly dependencies: {
+			readonly productRepository: ProductRepository;
+		},
+	) {}
 
 	async execute(): Promise<ReadonlyArray<Product>> {
-		return this.productRepository.findAllActive();
+		return this.dependencies.productRepository.findAllActive();
 	}
 }

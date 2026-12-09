@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { CustomerRepository } from "#src/modules/auth/application/ports/customer-repository.port";
 import type { SessionRepository } from "#src/modules/auth/application/ports/session-repository.port";
 import {
@@ -10,6 +9,8 @@ import {
 	normalizeEmail,
 } from "#src/modules/auth/domain/customer";
 import { verifyPassword } from "#src/modules/auth/domain/password-hasher";
+import type { Clock } from "#src/shared/application/ports/clock";
+import type { IdGenerator } from "#src/shared/application/ports/id-generator";
 import { failure, type Result, success } from "#src/shared/result";
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
@@ -25,23 +26,29 @@ type AuthenticatedCustomer = {
 	readonly expiresAt: Date;
 };
 
-type SignInError = {
+export type SignInError = {
 	readonly code: "INVALID_CREDENTIALS";
 	readonly message: string;
 };
 
+type SignInDependencies = {
+	readonly customerRepository: CustomerRepository;
+	readonly sessionRepository: SessionRepository;
+	readonly sessionTtlDays: number;
+	readonly clock: Clock;
+	readonly idGenerator: IdGenerator;
+};
+
 export class SignInUseCase {
-	constructor(
-		private readonly customerRepository: CustomerRepository,
-		private readonly sessionRepository: SessionRepository,
-		private readonly sessionTtlDays: number,
-	) {}
+	constructor(private readonly dependencies: SignInDependencies) {}
 
 	async execute({
 		email,
 		password,
 	}: SignInCommand): Promise<Result<AuthenticatedCustomer, SignInError>> {
-		const customer = await this.customerRepository.findByEmail({
+		const { customerRepository, sessionRepository, sessionTtlDays, clock } =
+			this.dependencies;
+		const customer = await customerRepository.findByEmail({
 			email: normalizeEmail(email),
 		});
 
@@ -58,14 +65,14 @@ export class SignInUseCase {
 		}
 
 		const sessionToken = createSessionToken();
-		const now = new Date();
+		const now = clock.now();
 		const expiresAt = new Date(
-			now.getTime() + this.sessionTtlDays * millisecondsPerDay,
+			now.getTime() + sessionTtlDays * millisecondsPerDay,
 		);
 
-		await this.sessionRepository.save({
+		await sessionRepository.save({
 			session: {
-				id: randomUUID(),
+				id: this.dependencies.idGenerator.generate(),
 				customerId: customer.id,
 				tokenHash: hashSessionToken({ sessionToken }),
 				expiresAt,

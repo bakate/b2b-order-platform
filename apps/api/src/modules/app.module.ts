@@ -7,6 +7,7 @@ import {
 	type AppConfigService,
 	validateAppConfig,
 } from "#src/config/app.config";
+import { SharedModule } from "#src/shared/infrastructure/shared.module";
 import { HttpExceptionFilter } from "#src/shared/presentation/http-exception.filter";
 import { AuthModule } from "./auth/auth.module";
 import { CatalogModule } from "./catalog/catalog.module";
@@ -21,6 +22,7 @@ const FEATURES_MODULES = [AuthModule, CatalogModule, OrdersModule];
 			isGlobal: true,
 			validate: validateAppConfig,
 		}),
+		SharedModule,
 		ThrottlerModule.forRootAsync({
 			inject: [ConfigService],
 			useFactory: (configService: AppConfigService) => [

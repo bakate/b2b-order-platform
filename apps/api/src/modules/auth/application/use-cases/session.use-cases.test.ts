@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { describe, expect, it } from "vitest";
 import {
 	createInMemoryCustomerRepository,
 	createInMemorySessionRepository,
 } from "#src/modules/auth/application/testing/in-memory-auth-repositories";
+import { createSequentialIdGenerator } from "#src/shared/application/testing/sequential-id-generator";
+import { createTestClock } from "#src/shared/application/testing/test-clock";
 import { GetCurrentCustomerUseCase } from "./get-current-customer.use-case";
 import { SignInUseCase } from "./sign-in.use-case";
 import { SignOutUseCase } from "./sign-out.use-case";
@@ -12,10 +13,6 @@ import { SignUpUseCase } from "./sign-up.use-case";
 const credentials = { email: "buyer@acme.test", password: "correct-horse" };
 
 describe("customer session", () => {
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-
 	it("identifies the customer who signed in", async () => {
 		const { signIn, getCurrentCustomer } = await createSignedUpCustomer();
 
@@ -48,19 +45,16 @@ describe("customer session", () => {
 	});
 
 	it("expires the session after the configured number of days", async () => {
-		vi.useFakeTimers({
-			toFake: ["Date"],
-			now: new Date("2026-01-01T00:00:00Z"),
-		});
-		const { signIn, getCurrentCustomer } = await createSignedUpCustomer();
+		const { signIn, getCurrentCustomer, clock } =
+			await createSignedUpCustomer();
 		const sessionToken = await signIn();
 
-		vi.setSystemTime(new Date("2026-01-07T23:59:59Z"));
+		clock.setNow(new Date("2026-01-07T23:59:59Z"));
 		expect(await getCurrentCustomer.execute({ sessionToken })).toMatchObject({
 			success: true,
 		});
 
-		vi.setSystemTime(new Date("2026-01-08T00:00:00Z"));
+		clock.setNow(new Date("2026-01-08T00:00:00Z"));
 		expect(await getCurrentCustomer.execute({ sessionToken })).toMatchObject({
 			success: false,
 			error: { code: "UNAUTHENTICATED" },
@@ -84,18 +78,23 @@ describe("customer session", () => {
 const createSignedUpCustomer = async () => {
 	const customerRepository = createInMemoryCustomerRepository();
 	const sessionRepository = createInMemorySessionRepository();
-	const signInUseCase = new SignInUseCase(
+	const clock = createTestClock({ now: new Date("2026-01-01T00:00:00Z") });
+	const idGenerator = createSequentialIdGenerator();
+	const signInUseCase = new SignInUseCase({
 		customerRepository,
 		sessionRepository,
-		7,
-	);
+		sessionTtlDays: 7,
+		clock,
+		idGenerator,
+	});
 
-	await new SignUpUseCase(customerRepository).execute({
+	await new SignUpUseCase({ customerRepository, clock, idGenerator }).execute({
 		companyName: "Acme",
 		...credentials,
 	});
 
 	return {
+		clock,
 		signInUseCase,
 		signIn: async (): Promise<string> => {
 			const result = await signInUseCase.execute(credentials);
@@ -106,10 +105,11 @@ const createSignedUpCustomer = async () => {
 
 			return result.value.sessionToken;
 		},
-		signOut: new SignOutUseCase(sessionRepository),
-		getCurrentCustomer: new GetCurrentCustomerUseCase(
+		signOut: new SignOutUseCase({ sessionRepository }),
+		getCurrentCustomer: new GetCurrentCustomerUseCase({
 			customerRepository,
 			sessionRepository,
-		),
+			clock,
+		}),
 	};
 };

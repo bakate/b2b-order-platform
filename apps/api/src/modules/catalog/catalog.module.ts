@@ -20,7 +20,7 @@ export const PRODUCT_REPOSITORY = Symbol("PRODUCT_REPOSITORY");
 			provide: ListProductsUseCase,
 			inject: [PRODUCT_REPOSITORY],
 			useFactory: (productRepository: ProductRepository) =>
-				new ListProductsUseCase(productRepository),
+				new ListProductsUseCase({ productRepository }),
 		},
 	],
 	exports: [PRODUCT_REPOSITORY],

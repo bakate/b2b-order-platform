@@ -6,10 +6,14 @@ type SignOutCommand = {
 };
 
 export class SignOutUseCase {
-	constructor(private readonly sessionRepository: SessionRepository) {}
+	constructor(
+		private readonly dependencies: {
+			readonly sessionRepository: SessionRepository;
+		},
+	) {}
 
 	async execute({ sessionToken }: SignOutCommand): Promise<void> {
-		await this.sessionRepository.deleteByTokenHash({
+		await this.dependencies.sessionRepository.deleteByTokenHash({
 			tokenHash: hashSessionToken({ sessionToken }),
 		});
 	}

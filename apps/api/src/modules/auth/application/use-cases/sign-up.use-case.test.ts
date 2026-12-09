@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-
 import { createInMemoryCustomerRepository } from "#src/modules/auth/application/testing/in-memory-auth-repositories";
+import { createSequentialIdGenerator } from "#src/shared/application/testing/sequential-id-generator";
+import { createTestClock } from "#src/shared/application/testing/test-clock";
 import { SignUpUseCase } from "./sign-up.use-case";
 
 describe("SignUpUseCase", () => {
 	it("creates a customer with a normalized email and company name", async () => {
-		const useCase = new SignUpUseCase(createInMemoryCustomerRepository());
+		const useCase = createSignUpUseCase();
 
 		const result = await useCase.execute({
 			companyName: "  Acme  ",
@@ -20,7 +21,7 @@ describe("SignUpUseCase", () => {
 	});
 
 	it("rejects a password shorter than 8 characters", async () => {
-		const useCase = new SignUpUseCase(createInMemoryCustomerRepository());
+		const useCase = createSignUpUseCase();
 
 		const result = await useCase.execute({
 			companyName: "Acme",
@@ -35,7 +36,7 @@ describe("SignUpUseCase", () => {
 	});
 
 	it("accepts only one of two simultaneous sign-ups with the same email", async () => {
-		const useCase = new SignUpUseCase(createInMemoryCustomerRepository());
+		const useCase = createSignUpUseCase();
 		const command = {
 			companyName: "Acme",
 			email: "buyer@acme.test",
@@ -53,3 +54,10 @@ describe("SignUpUseCase", () => {
 		});
 	});
 });
+
+const createSignUpUseCase = () =>
+	new SignUpUseCase({
+		customerRepository: createInMemoryCustomerRepository(),
+		clock: createTestClock({ now: new Date("2026-01-01T00:00:00Z") }),
+		idGenerator: createSequentialIdGenerator(),
+	});
